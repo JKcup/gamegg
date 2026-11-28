@@ -1,0 +1,3 @@
+C:/Users/JK/Desktop/gamegg/build/CMakeFiles/voxel_engine.dir
+C:/Users/JK/Desktop/gamegg/build/CMakeFiles/edit_cache.dir
+C:/Users/JK/Desktop/gamegg/build/CMakeFiles/rebuild_cache.dir

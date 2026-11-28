@@ -1,0 +1,16 @@
+# ninja log v7
+70	3287	8175034823221729	CMakeFiles/voxel_engine.dir/src/world/chunk.cpp.obj	3a57c0629fbb7b11
+129	6721	8175034823829524	CMakeFiles/voxel_engine.dir/src/world/mesh_generator.cpp.obj	9fd125b9c6e6fad1
+94	9601	8175034823441317	CMakeFiles/voxel_engine.dir/src/world/world.cpp.obj	fdd78cf3fa12ab04
+42	1704	8176000751644284	CMakeFiles/voxel_engine.dir/src/main.cpp.obj	81c649b3c96b05fd
+157	25508	8175034824179172	CMakeFiles/voxel_engine.dir/src/render/renderer.cpp.obj	a84078ac1a580ad2
+2109	2622	8175135921591535	voxel_engine.exe	cff1eecb2ae8e32c
+165	613	8175123229085160	CMakeFiles/voxel_engine.dir/src/world/block.cpp.obj	f02ce258a4c899e9
+386	11676	8175999475383941	CMakeFiles/voxel_engine.dir/src/render/shader.cpp.obj	2da42b05173df66d
+83	8998	8175126676967864	CMakeFiles/voxel_engine.dir/src/gl.c.obj	ee2e2ba374eb9cdd
+94	924	8176001471187664	CMakeFiles/voxel_engine.dir/src/math/mat4.cpp.obj	937fa06b5adf0489
+69	1695	8176001470937868	CMakeFiles/voxel_engine.dir/src/render/camera.cpp.obj	6e95c24ae530e85
+80	1833	8176001471037604	CMakeFiles/voxel_engine.dir/src/math/vec3.cpp.obj	db391475059fe66a
+51	1420	8176001849048327	CMakeFiles/voxel_engine.dir/src/render/shader.cpp.obj	2da42b05173df66d
+19	779	8176002822393194	CMakeFiles/voxel_engine.dir/src/math/mat4.cpp.obj	937fa06b5adf0489
+781	1530	8176002830008226	voxel_engine.exe	cfe7371a0e81c019
