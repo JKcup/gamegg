@@ -76,6 +76,24 @@ build CMakeFiles/voxel_engine.dir/src/world/block.cpp.obj: CXX_COMPILER__voxel_e
   OBJECT_FILE_DIR = CMakeFiles\voxel_engine.dir\src\world
   TARGET_SUPPORT_DIR = CMakeFiles\voxel_engine.dir
 
+build CMakeFiles/voxel_engine.dir/src/world/chunk.cpp.obj: CXX_COMPILER__voxel_engine_unscanned_Release C$:/Users/JK/Desktop/gamegg/src/world/chunk.cpp || cmake_object_order_depends_target_voxel_engine
+  CONFIG = Release
+  DEP_FILE = CMakeFiles\voxel_engine.dir\src\world\chunk.cpp.obj.d
+  FLAGS = -O3 -DNDEBUG -std=c++17 -Wall -Wextra -Wpedantic
+  INCLUDES = -IC:/Users/JK/Desktop/gamegg/include
+  OBJECT_DIR = CMakeFiles\voxel_engine.dir
+  OBJECT_FILE_DIR = CMakeFiles\voxel_engine.dir\src\world
+  TARGET_SUPPORT_DIR = CMakeFiles\voxel_engine.dir
+
+build CMakeFiles/voxel_engine.dir/src/world/world.cpp.obj: CXX_COMPILER__voxel_engine_unscanned_Release C$:/Users/JK/Desktop/gamegg/src/world/world.cpp || cmake_object_order_depends_target_voxel_engine
+  CONFIG = Release
+  DEP_FILE = CMakeFiles\voxel_engine.dir\src\world\world.cpp.obj.d
+  FLAGS = -O3 -DNDEBUG -std=c++17 -Wall -Wextra -Wpedantic
+  INCLUDES = -IC:/Users/JK/Desktop/gamegg/include
+  OBJECT_DIR = CMakeFiles\voxel_engine.dir
+  OBJECT_FILE_DIR = CMakeFiles\voxel_engine.dir\src\world
+  TARGET_SUPPORT_DIR = CMakeFiles\voxel_engine.dir
+
 build CMakeFiles/voxel_engine.dir/src/render/shader.cpp.obj: CXX_COMPILER__voxel_engine_unscanned_Release C$:/Users/JK/Desktop/gamegg/src/render/shader.cpp || cmake_object_order_depends_target_voxel_engine
   CONFIG = Release
   DEP_FILE = CMakeFiles\voxel_engine.dir\src\render\shader.cpp.obj.d
@@ -88,6 +106,33 @@ build CMakeFiles/voxel_engine.dir/src/render/shader.cpp.obj: CXX_COMPILER__voxel
 build CMakeFiles/voxel_engine.dir/src/render/camera.cpp.obj: CXX_COMPILER__voxel_engine_unscanned_Release C$:/Users/JK/Desktop/gamegg/src/render/camera.cpp || cmake_object_order_depends_target_voxel_engine
   CONFIG = Release
   DEP_FILE = CMakeFiles\voxel_engine.dir\src\render\camera.cpp.obj.d
+  FLAGS = -O3 -DNDEBUG -std=c++17 -Wall -Wextra -Wpedantic
+  INCLUDES = -IC:/Users/JK/Desktop/gamegg/include
+  OBJECT_DIR = CMakeFiles\voxel_engine.dir
+  OBJECT_FILE_DIR = CMakeFiles\voxel_engine.dir\src\render
+  TARGET_SUPPORT_DIR = CMakeFiles\voxel_engine.dir
+
+build CMakeFiles/voxel_engine.dir/src/render/chunk_mesh.cpp.obj: CXX_COMPILER__voxel_engine_unscanned_Release C$:/Users/JK/Desktop/gamegg/src/render/chunk_mesh.cpp || cmake_object_order_depends_target_voxel_engine
+  CONFIG = Release
+  DEP_FILE = CMakeFiles\voxel_engine.dir\src\render\chunk_mesh.cpp.obj.d
+  FLAGS = -O3 -DNDEBUG -std=c++17 -Wall -Wextra -Wpedantic
+  INCLUDES = -IC:/Users/JK/Desktop/gamegg/include
+  OBJECT_DIR = CMakeFiles\voxel_engine.dir
+  OBJECT_FILE_DIR = CMakeFiles\voxel_engine.dir\src\render
+  TARGET_SUPPORT_DIR = CMakeFiles\voxel_engine.dir
+
+build CMakeFiles/voxel_engine.dir/src/render/mesh_generator.cpp.obj: CXX_COMPILER__voxel_engine_unscanned_Release C$:/Users/JK/Desktop/gamegg/src/render/mesh_generator.cpp || cmake_object_order_depends_target_voxel_engine
+  CONFIG = Release
+  DEP_FILE = CMakeFiles\voxel_engine.dir\src\render\mesh_generator.cpp.obj.d
+  FLAGS = -O3 -DNDEBUG -std=c++17 -Wall -Wextra -Wpedantic
+  INCLUDES = -IC:/Users/JK/Desktop/gamegg/include
+  OBJECT_DIR = CMakeFiles\voxel_engine.dir
+  OBJECT_FILE_DIR = CMakeFiles\voxel_engine.dir\src\render
+  TARGET_SUPPORT_DIR = CMakeFiles\voxel_engine.dir
+
+build CMakeFiles/voxel_engine.dir/src/render/world_renderer.cpp.obj: CXX_COMPILER__voxel_engine_unscanned_Release C$:/Users/JK/Desktop/gamegg/src/render/world_renderer.cpp || cmake_object_order_depends_target_voxel_engine
+  CONFIG = Release
+  DEP_FILE = CMakeFiles\voxel_engine.dir\src\render\world_renderer.cpp.obj.d
   FLAGS = -O3 -DNDEBUG -std=c++17 -Wall -Wextra -Wpedantic
   INCLUDES = -IC:/Users/JK/Desktop/gamegg/include
   OBJECT_DIR = CMakeFiles\voxel_engine.dir
@@ -120,7 +165,7 @@ build CMakeFiles/voxel_engine.dir/src/math/mat4.cpp.obj: CXX_COMPILER__voxel_eng
 #############################################
 # Link the executable voxel_engine.exe
 
-build voxel_engine.exe: CXX_EXECUTABLE_LINKER__voxel_engine_Release CMakeFiles/voxel_engine.dir/src/main.cpp.obj CMakeFiles/voxel_engine.dir/src/gl.c.obj CMakeFiles/voxel_engine.dir/src/world/block.cpp.obj CMakeFiles/voxel_engine.dir/src/render/shader.cpp.obj CMakeFiles/voxel_engine.dir/src/render/camera.cpp.obj CMakeFiles/voxel_engine.dir/src/math/vec3.cpp.obj CMakeFiles/voxel_engine.dir/src/math/mat4.cpp.obj | C$:/msys64/ucrt64/lib/libSDL3.dll.a
+build voxel_engine.exe: CXX_EXECUTABLE_LINKER__voxel_engine_Release CMakeFiles/voxel_engine.dir/src/main.cpp.obj CMakeFiles/voxel_engine.dir/src/gl.c.obj CMakeFiles/voxel_engine.dir/src/world/block.cpp.obj CMakeFiles/voxel_engine.dir/src/world/chunk.cpp.obj CMakeFiles/voxel_engine.dir/src/world/world.cpp.obj CMakeFiles/voxel_engine.dir/src/render/shader.cpp.obj CMakeFiles/voxel_engine.dir/src/render/camera.cpp.obj CMakeFiles/voxel_engine.dir/src/render/chunk_mesh.cpp.obj CMakeFiles/voxel_engine.dir/src/render/mesh_generator.cpp.obj CMakeFiles/voxel_engine.dir/src/render/world_renderer.cpp.obj CMakeFiles/voxel_engine.dir/src/math/vec3.cpp.obj CMakeFiles/voxel_engine.dir/src/math/mat4.cpp.obj | C$:/msys64/ucrt64/lib/libSDL3.dll.a
   CONFIG = Release
   FLAGS = -O3 -DNDEBUG
   LINK_LIBRARIES = C:/msys64/ucrt64/lib/libSDL3.dll.a  -lopengl32  -lkernel32 -luser32 -lgdi32 -lwinspool -lshell32 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32

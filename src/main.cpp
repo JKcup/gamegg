@@ -1,4 +1,3 @@
-
 #include <SDL3/SDL.h>
 #include <glad/gl.h>
 
@@ -6,19 +5,24 @@
 #include <string>
 
 #include "render/shader.h"
-#include "render/cube_mesh.h"
 #include "render/camera.h"
+#include "render/world_renderer.h"
+#include "world/world.h"
 #include "math/vec3.h"
 
 const std::string vertexShader = R"(
 #version 330 core
 
 layout(location = 0) in vec3 aPos;
+layout(location = 1) in vec3 aColor;
+
+out vec3 vertexColor;
 
 uniform mat4 view;
 uniform mat4 projection;
 
 void main() {
+    vertexColor = aColor;
     gl_Position = projection * view * vec4(aPos, 1.0);
 }
 )";
@@ -26,10 +30,11 @@ void main() {
 const std::string fragmentShader = R"(
 #version 330 core
 
+in vec3 vertexColor;
 out vec4 FragColor;
 
 void main() {
-    FragColor = vec4(0.2, 0.8, 0.3, 1.0);
+    FragColor = vec4(vertexColor, 1.0);
 }
 )";
 
@@ -81,6 +86,8 @@ int main() {
 
     glEnable(GL_DEPTH_TEST);
 
+    // Shader
+
     Shader shader;
 
     if (!shader.Create(vertexShader, fragmentShader)) {
@@ -93,56 +100,22 @@ int main() {
         return 1;
     }
 
-    // Геометрия куба
+    // World
 
-    GLuint VAO = 0;
-    GLuint VBO = 0;
-    GLuint EBO = 0;
+    World world;
+    world.CreateTestWorld();
 
-    glGenVertexArrays(1, &VAO);
-    glGenBuffers(1, &VBO);
-    glGenBuffers(1, &EBO);
+    // World Renderer
 
-    glBindVertexArray(VAO);
+    WorldRenderer worldRenderer;
+    worldRenderer.Build(world);
 
-    glBindBuffer(GL_ARRAY_BUFFER, VBO);
-
-    glBufferData(
-        GL_ARRAY_BUFFER,
-        sizeof(CubeMesh::vertices),
-        CubeMesh::vertices,
-        GL_STATIC_DRAW
-    );
-
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-
-    glBufferData(
-        GL_ELEMENT_ARRAY_BUFFER,
-        sizeof(CubeMesh::indices),
-        CubeMesh::indices,
-        GL_STATIC_DRAW
-    );
-
-    glVertexAttribPointer(
-        0,
-        3,
-        GL_FLOAT,
-        GL_FALSE,
-        sizeof(Vertex),
-        nullptr
-    );
-
-    glEnableVertexAttribArray(0);
-
-    glBindVertexArray(0);
-
-    // Камера
+    // Camera
 
     Camera camera;
 
-    camera.SetPosition({0.5f, 0.5f, 3.5f});
-
-    // Захватываем мышь для управления камерой
+    camera.SetPosition({24.0f, 20.0f, 70.0f});
+    camera.Rotate(-0.25f, 0.0f);
 
     SDL_SetWindowRelativeMouseMode(window, true);
 
@@ -164,7 +137,7 @@ int main() {
         "projection"
     );
 
-    // Таймер
+    // Timer
 
     Uint64 previousTime = SDL_GetPerformanceCounter();
 
@@ -172,8 +145,6 @@ int main() {
     SDL_Event event;
 
     while (running) {
-        // Delta time
-
         Uint64 currentTime = SDL_GetPerformanceCounter();
 
         float deltaTime =
@@ -182,23 +153,26 @@ int main() {
 
         previousTime = currentTime;
 
-        // События
+        // Events
 
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_EVENT_QUIT) {
                 running = false;
             }
 
-            if (event.type == SDL_EVENT_KEY_DOWN &&
-                event.key.key == SDLK_ESCAPE) {
+            if (
+                event.type == SDL_EVENT_KEY_DOWN &&
+                event.key.key == SDLK_ESCAPE
+            ) {
                 running = false;
             }
 
-            // Поворот камеры мышью
-
             if (event.type == SDL_EVENT_MOUSE_MOTION) {
-                float mouseX = static_cast<float>(event.motion.xrel);
-                float mouseY = static_cast<float>(event.motion.yrel);
+                float mouseX =
+                    static_cast<float>(event.motion.xrel);
+
+                float mouseY =
+                    static_cast<float>(event.motion.yrel);
 
                 camera.Rotate(
                     -mouseY * mouseSensitivity,
@@ -207,13 +181,11 @@ int main() {
             }
         }
 
-        // Клавиатура
+        // Keyboard
 
         const bool* keys = SDL_GetKeyboardState(nullptr);
 
         Vec3 forward = camera.GetForward();
-
-        // Горизонтальное направление движения
 
         forward.y = 0.0f;
         forward = forward.Normalize();
@@ -245,9 +217,6 @@ int main() {
         if (keys[SDL_SCANCODE_LCTRL])
             movement.y -= 1.0f;
 
-        // Нормализация нужна, чтобы диагональное движение
-        // не было быстрее обычного.
-
         if (movement.Length() > 0.0f) {
             movement = movement.Normalize();
 
@@ -258,19 +227,20 @@ int main() {
             camera.Move(movement * speed * deltaTime);
         }
 
-        // Размер окна
+        // Window size
 
         int width = 0;
         int height = 0;
 
         SDL_GetWindowSizeInPixels(window, &width, &height);
 
-        if (height <= 0 || width <= 0)
+        if (height <= 0 || width <= 0) {
             continue;
+        }
 
         glViewport(0, 0, width, height);
 
-        // Очистка кадра
+        // Clear
 
         glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
 
@@ -279,7 +249,7 @@ int main() {
             GL_DEPTH_BUFFER_BIT
         );
 
-        // Матрицы камеры
+        // Camera matrices
 
         Mat4 view = camera.GetViewMatrix();
 
@@ -290,7 +260,7 @@ int main() {
         Mat4 projection =
             camera.GetProjectionMatrix(aspectRatio);
 
-        // Передача матриц GPU
+        // GPU uniforms
 
         shader.Use();
 
@@ -308,27 +278,17 @@ int main() {
             projection.data.data()
         );
 
-        // Отрисовка
+        // Render world
 
-        glBindVertexArray(VAO);
-
-        glDrawElements(
-            GL_TRIANGLES,
-            36,
-            GL_UNSIGNED_INT,
-            nullptr
-        );
+        worldRenderer.Render();
 
         SDL_GL_SwapWindow(window);
     }
 
-    // Очистка ресурсов
+    // Cleanup
 
+    worldRenderer.Destroy();
     shader.Destroy();
-
-    glDeleteBuffers(1, &EBO);
-    glDeleteBuffers(1, &VBO);
-    glDeleteVertexArrays(1, &VAO);
 
     SDL_GL_DestroyContext(context);
     SDL_DestroyWindow(window);

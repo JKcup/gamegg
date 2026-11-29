@@ -14,9 +14,14 @@ add_executable(voxel_engine
     src/gl.c
 
     src/world/block.cpp
+    src/world/chunk.cpp
+    src/world/world.cpp
 
     src/render/shader.cpp
     src/render/camera.cpp
+    src/render/chunk_mesh.cpp
+    src/render/mesh_generator.cpp
+    src/render/world_renderer.cpp
 
     src/math/vec3.cpp
     src/math/mat4.cpp
