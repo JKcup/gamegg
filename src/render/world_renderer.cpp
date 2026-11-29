@@ -1,7 +1,7 @@
 #include "render/world_renderer.h"
 #include "render/mesh_generator.h"
 
-void WorldRenderer::Build(const World& world) {
+void WorldRenderer::Build(World& world) {
     Destroy();
 
     for (const auto& entry : world.GetChunks()) {
@@ -20,6 +20,36 @@ void WorldRenderer::Build(const World& world) {
 void WorldRenderer::Render() const {
     for (const auto& entry : meshes) {
         entry.second->Render();
+    }
+}
+
+void WorldRenderer::Update(World& world) {
+    for (const auto& entry : world.GetChunks()) {
+        const ChunkPosition& position = entry.first;
+        Chunk& chunk = *entry.second;
+
+        auto meshIt = meshes.find(position);
+
+        if (meshIt == meshes.end()) {
+            auto mesh = std::make_unique<ChunkMesh>();
+
+            meshIt = meshes.emplace(
+                position,
+                std::move(mesh)
+            ).first;
+
+            chunk.MarkMeshDirty();
+        }
+
+        if (!chunk.IsMeshDirty()) {
+            continue;
+        }
+
+        MeshData data = MeshGenerator::Generate(world, chunk);
+
+        meshIt->second->Upload(data);
+
+        chunk.ClearMeshDirty();
     }
 }
 

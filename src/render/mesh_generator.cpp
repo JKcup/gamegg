@@ -1,10 +1,14 @@
 #include "render/mesh_generator.h"
 
 namespace {
+    struct FaceVertex {
+    float x, y, z;
+    };
+
     struct Face {
         int dx, dy, dz;
 
-        ChunkVertex vertices[4];
+        FaceVertex vertices[4];
     };
 
     void AddFace(
@@ -19,7 +23,7 @@ namespace {
     ) {
         uint32_t start = static_cast<uint32_t>(mesh.vertices.size());
 
-        for (const ChunkVertex& vertex : face.vertices) {
+        for (const FaceVertex& vertex : face.vertices) {
             mesh.vertices.push_back({
                 vertex.x + worldX,
                 vertex.y + worldY,

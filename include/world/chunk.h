@@ -17,6 +17,8 @@ private:
 
     std::array<Block, BLOCK_COUNT> blocks{};
 
+    bool meshDirty = true;
+
 public:
     explicit Chunk(const ChunkPosition& position);
 
@@ -26,4 +28,8 @@ public:
     const Block& GetBlock(int x, int y, int z) const;
 
     void Fill(BlockType type);
+
+    bool IsMeshDirty() const;
+    void MarkMeshDirty();
+    void ClearMeshDirty();
 };

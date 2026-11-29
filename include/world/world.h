@@ -24,6 +24,13 @@ public:
 
     Block GetBlock(int worldX, int worldY, int worldZ) const;
 
+    bool SetBlock(
+        int worldX,
+        int worldY,
+        int worldZ,
+        BlockType type
+    );
+
     const auto& GetChunks() const {
         return chunks;
     }

@@ -15,7 +15,9 @@ private:
     > meshes;
 
 public:
-    void Build(const World& world);
+    void Build(World& world);
+    void Update(World& world);
+
     void Render() const;
     void Destroy();
 };

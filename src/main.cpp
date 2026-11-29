@@ -143,6 +143,7 @@ int main() {
 
     bool running = true;
     SDL_Event event;
+    bool testBlockRemoved = false;
 
     while (running) {
         Uint64 currentTime = SDL_GetPerformanceCounter();
@@ -158,6 +159,23 @@ int main() {
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_EVENT_QUIT) {
                 running = false;
+            }
+
+            if (
+                event.type == SDL_EVENT_KEY_DOWN &&
+                event.key.key == SDLK_B &&
+                !event.key.repeat
+            ) {
+                testBlockRemoved = !testBlockRemoved;
+
+                world.SetBlock(
+                    8,
+                    15,
+                    8,
+                    testBlockRemoved
+                        ? BlockType::Dirt
+                        : BlockType::Grass
+                );
             }
 
             if (
@@ -277,6 +295,9 @@ int main() {
             GL_TRUE,
             projection.data.data()
         );
+        // Update changed chunk meshes
+
+        worldRenderer.Update(world);
 
         // Render world
 

@@ -32,4 +32,18 @@ void Chunk::Fill(BlockType type) {
     for (Block& block : blocks) {
         block.type = type;
     }
+
+    MarkMeshDirty();
+}
+
+bool Chunk::IsMeshDirty() const {
+    return meshDirty;
+}
+
+void Chunk::MarkMeshDirty() {
+    meshDirty = true;
+}
+
+void Chunk::ClearMeshDirty() {
+    meshDirty = false;
 }

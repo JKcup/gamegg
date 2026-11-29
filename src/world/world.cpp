@@ -22,10 +22,34 @@ int World::FloorMod(int value, int divisor) {
 }
 
 Chunk& World::CreateChunk(const ChunkPosition& position) {
+    auto existing = chunks.find(position);
+
+    if (existing != chunks.end()) {
+        return *existing->second;
+    }
+
     auto chunk = std::make_unique<Chunk>(position);
     Chunk& result = *chunk;
 
-    chunks[position] = std::move(chunk);
+    chunks.emplace(position, std::move(chunk));
+
+    // Новый чанк может закрыть грани соседних чанков.
+    const ChunkPosition neighbors[] = {
+        {position.x - 1, position.y, position.z},
+        {position.x + 1, position.y, position.z},
+        {position.x, position.y - 1, position.z},
+        {position.x, position.y + 1, position.z},
+        {position.x, position.y, position.z - 1},
+        {position.x, position.y, position.z + 1}
+    };
+
+    for (const ChunkPosition& neighborPosition : neighbors) {
+        Chunk* neighbor = GetChunk(neighborPosition);
+
+        if (neighbor) {
+            neighbor->MarkMeshDirty();
+        }
+    }
 
     return result;
 }
@@ -68,6 +92,92 @@ Block World::GetBlock(int worldX, int worldY, int worldZ) const {
     int localZ = FloorMod(worldZ, Chunk::SIZE);
 
     return chunk->GetBlock(localX, localY, localZ);
+}
+
+bool World::SetBlock(
+    int worldX,
+    int worldY,
+    int worldZ,
+    BlockType type
+) {
+    ChunkPosition chunkPos{
+        FloorDiv(worldX, Chunk::SIZE),
+        FloorDiv(worldY, Chunk::SIZE),
+        FloorDiv(worldZ, Chunk::SIZE)
+    };
+
+    Chunk* chunk = GetChunk(chunkPos);
+
+    if (!chunk) {
+        return false;
+    }
+
+    const int localX = FloorMod(worldX, Chunk::SIZE);
+    const int localY = FloorMod(worldY, Chunk::SIZE);
+    const int localZ = FloorMod(worldZ, Chunk::SIZE);
+
+    Block& block = chunk->GetBlock(localX, localY, localZ);
+
+    if (block.type == type) {
+        return false;
+    }
+
+    block.type = type;
+
+    chunk->MarkMeshDirty();
+
+    // Если блок находится на границе чанка,
+    // соседний чанк тоже должен обновить меш.
+
+    if (localX == 0) {
+        if (Chunk* neighbor = GetChunk({
+            chunkPos.x - 1, chunkPos.y, chunkPos.z
+        })) {
+            neighbor->MarkMeshDirty();
+        }
+    }
+
+    if (localX == Chunk::SIZE - 1) {
+        if (Chunk* neighbor = GetChunk({
+            chunkPos.x + 1, chunkPos.y, chunkPos.z
+        })) {
+            neighbor->MarkMeshDirty();
+        }
+    }
+
+    if (localY == 0) {
+        if (Chunk* neighbor = GetChunk({
+            chunkPos.x, chunkPos.y - 1, chunkPos.z
+        })) {
+            neighbor->MarkMeshDirty();
+        }
+    }
+
+    if (localY == Chunk::SIZE - 1) {
+        if (Chunk* neighbor = GetChunk({
+            chunkPos.x, chunkPos.y + 1, chunkPos.z
+        })) {
+            neighbor->MarkMeshDirty();
+        }
+    }
+
+    if (localZ == 0) {
+        if (Chunk* neighbor = GetChunk({
+            chunkPos.x, chunkPos.y, chunkPos.z - 1
+        })) {
+            neighbor->MarkMeshDirty();
+        }
+    }
+
+    if (localZ == Chunk::SIZE - 1) {
+        if (Chunk* neighbor = GetChunk({
+            chunkPos.x, chunkPos.y, chunkPos.z + 1
+        })) {
+            neighbor->MarkMeshDirty();
+        }
+    }
+
+    return true;
 }
 
 void World::CreateTestWorld() {
