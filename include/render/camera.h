@@ -9,7 +9,7 @@ private:
 
     float fov = 70.0f;
     float nearPlane = 0.1f;
-    float farPlane = 1000.0f;
+    float farPlane = 200.0f;
 
 public:
     Vec3 GetForward() const;

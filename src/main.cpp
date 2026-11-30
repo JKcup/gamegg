@@ -41,7 +41,12 @@ out vec4 FragColor;
 uniform sampler2D blockTexture;
 
 void main() {
-    FragColor = texture(blockTexture, texCoord);
+    vec4 color = texture(blockTexture, texCoord);
+
+    if (color.a < 0.1)
+        discard;
+
+    FragColor = color;
 }
 )";
 
@@ -96,8 +101,10 @@ int main() {
     }
 
     glEnable(GL_DEPTH_TEST);
+    glDepthFunc(GL_LESS);
+    glDepthMask(GL_TRUE);
     glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    // glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
 
     // Shader
