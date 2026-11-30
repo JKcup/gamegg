@@ -59,6 +59,17 @@ void ChunkMesh::Upload(const MeshData& data) {
     );
     glEnableVertexAttribArray(1);
 
+    glVertexAttribPointer(
+        2,
+        2,
+        GL_FLOAT,
+        GL_FALSE,
+        sizeof(ChunkVertex),
+        reinterpret_cast<void*>(offsetof(ChunkVertex, u))
+    );
+
+    glEnableVertexAttribArray(2);
+
     indexCount = static_cast<GLsizei>(data.indices.size());
 
     glBindVertexArray(0);

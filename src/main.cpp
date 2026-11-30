@@ -1,9 +1,11 @@
+
 #include <SDL3/SDL.h>
 #include <glad/gl.h>
 
 #include <iostream>
 #include <string>
 
+#include "render/texture.h"
 #include "render/shader.h"
 #include "render/camera.h"
 #include "render/world_renderer.h"
@@ -15,14 +17,16 @@ const std::string vertexShader = R"(
 
 layout(location = 0) in vec3 aPos;
 layout(location = 1) in vec3 aColor;
+layout(location = 2) in vec2 aUV;
 
-out vec3 vertexColor;
+out vec2 texCoord;
 
 uniform mat4 view;
 uniform mat4 projection;
 
 void main() {
-    vertexColor = aColor;
+    texCoord = aUV;
+
     gl_Position = projection * view * vec4(aPos, 1.0);
 }
 )";
@@ -30,15 +34,20 @@ void main() {
 const std::string fragmentShader = R"(
 #version 330 core
 
-in vec3 vertexColor;
+in vec2 texCoord;
+
 out vec4 FragColor;
 
+uniform sampler2D blockTexture;
+
 void main() {
-    FragColor = vec4(vertexColor, 1.0);
+    FragColor = texture(blockTexture, texCoord);
 }
 )";
 
 int main() {
+    // SDL
+
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         std::cerr << SDL_GetError() << '\n';
         return 1;
@@ -74,6 +83,8 @@ int main() {
         return 1;
     }
 
+    // GLAD
+
     if (!gladLoadGL((GLADloadfunc)SDL_GL_GetProcAddress)) {
         std::cerr << "GLAD initialization failed\n";
 
@@ -85,6 +96,9 @@ int main() {
     }
 
     glEnable(GL_DEPTH_TEST);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
 
     // Shader
 
@@ -92,6 +106,24 @@ int main() {
 
     if (!shader.Create(vertexShader, fragmentShader)) {
         std::cerr << "Failed to create shader\n";
+
+        SDL_GL_DestroyContext(context);
+        SDL_DestroyWindow(window);
+        SDL_Quit();
+
+        return 1;
+    }
+
+    // Texture
+
+    Texture2D blockTexture;
+
+    if (!blockTexture.Load(
+        "ui/texture/block/test_texture.png"
+    )) {
+        std::cerr << "Failed to load block texture\n";
+
+        shader.Destroy();
 
         SDL_GL_DestroyContext(context);
         SDL_DestroyWindow(window);
@@ -137,12 +169,20 @@ int main() {
         "projection"
     );
 
+    GLint textureLocation = glGetUniformLocation(
+        shader.ID,
+        "blockTexture"
+    );
+
+    glUniform1i(textureLocation, 0);
+
     // Timer
 
     Uint64 previousTime = SDL_GetPerformanceCounter();
 
     bool running = true;
     SDL_Event event;
+
     bool testBlockRemoved = false;
 
     while (running) {
@@ -295,11 +335,14 @@ int main() {
             GL_TRUE,
             projection.data.data()
         );
+
         // Update changed chunk meshes
 
         worldRenderer.Update(world);
 
         // Render world
+
+        blockTexture.Bind(0);
 
         worldRenderer.Render();
 
@@ -309,6 +352,7 @@ int main() {
     // Cleanup
 
     worldRenderer.Destroy();
+    blockTexture.Destroy();
     shader.Destroy();
 
     SDL_GL_DestroyContext(context);

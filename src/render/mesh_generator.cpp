@@ -2,14 +2,32 @@
 
 namespace {
     struct FaceVertex {
-    float x, y, z;
+        float x, y, z;
+        float u, v;
     };
 
     struct Face {
         int dx, dy, dz;
-
         FaceVertex vertices[4];
     };
+
+    FaceVertex MakeVertex(
+        float x, float y, float z,
+        int tile,
+        float u, float v
+    ) {
+        constexpr float atlasWidth = 384.0f;
+        constexpr float tileSize = 64.0f;
+
+        // Центры крайних пикселей ячейки.
+        float pixelX = tile * tileSize + 0.5f + u * 63.0f;
+
+        return {
+            x, y, z,
+            pixelX / atlasWidth,
+            v
+        };
+    }
 
     void AddFace(
         MeshData& mesh,
@@ -28,7 +46,8 @@ namespace {
                 vertex.x + worldX,
                 vertex.y + worldY,
                 vertex.z + worldZ,
-                r, g, b
+                r, g, b,
+                vertex.u, vertex.v
             });
         }
 
@@ -55,57 +74,69 @@ MeshData MeshGenerator::Generate(
     const int offsetZ = chunkPos.z * Chunk::SIZE;
 
     const Face faces[] = {
-        // -X
+        // -X -> 0
         {
             -1, 0, 0,
             {
-                {0,0,0}, {0,0,1},
-                {0,1,1}, {0,1,0}
+                MakeVertex(0,0,0, 0, 0,0),
+                MakeVertex(0,0,1, 0, 1,0),
+                MakeVertex(0,1,1, 0, 1,1),
+                MakeVertex(0,1,0, 0, 0,1)
             }
         },
 
-        // +X
+        // +X -> 2
         {
             1, 0, 0,
             {
-                {1,0,1}, {1,0,0},
-                {1,1,0}, {1,1,1}
+                MakeVertex(1,0,1, 2, 0,0),
+                MakeVertex(1,0,0, 2, 1,0),
+                MakeVertex(1,1,0, 2, 1,1),
+                MakeVertex(1,1,1, 2, 0,1)
             }
         },
 
-        // -Y
+        // -Y -> 4
         {
             0, -1, 0,
             {
-                {0,0,1}, {0,0,0},
-                {1,0,0}, {1,0,1}
+                MakeVertex(0,0,1, 4, 0,0),
+                MakeVertex(0,0,0, 4, 1,0),
+                MakeVertex(1,0,0, 4, 1,1),
+                MakeVertex(1,0,1, 4, 0,1)
             }
         },
 
-        // +Y
+        // +Y -> 5
         {
             0, 1, 0,
             {
-                {0,1,0}, {0,1,1},
-                {1,1,1}, {1,1,0}
+                MakeVertex(0,1,0, 5, 0,0),
+                MakeVertex(0,1,1, 5, 1,0),
+                MakeVertex(1,1,1, 5, 1,1),
+                MakeVertex(1,1,0, 5, 0,1)
             }
         },
 
-        // -Z
+        // -Z -> 1
         {
             0, 0, -1,
             {
-                {1,0,0}, {0,0,0},
-                {0,1,0}, {1,1,0}
+                MakeVertex(1,0,0, 1, 0,0),
+                MakeVertex(0,0,0, 1, 1,0),
+                MakeVertex(0,1,0, 1, 1,1),
+                MakeVertex(1,1,0, 1, 0,1)
             }
         },
 
-        // +Z
+        // +Z -> 3
         {
             0, 0, 1,
             {
-                {0,0,1}, {1,0,1},
-                {1,1,1}, {0,1,1}
+                MakeVertex(0,0,1, 3, 0,0),
+                MakeVertex(1,0,1, 3, 1,0),
+                MakeVertex(1,1,1, 3, 1,1),
+                MakeVertex(0,1,1, 3, 0,1)
             }
         }
     };

@@ -8,6 +8,7 @@
 struct ChunkVertex {
     float x, y, z;
     float r, g, b;
+    float u, v;
 };
 
 struct MeshData {

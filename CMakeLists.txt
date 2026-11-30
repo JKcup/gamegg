@@ -22,6 +22,7 @@ add_executable(voxel_engine
     src/render/chunk_mesh.cpp
     src/render/mesh_generator.cpp
     src/render/world_renderer.cpp
+    src/render/texture.cpp
 
     src/math/vec3.cpp
     src/math/mat4.cpp
