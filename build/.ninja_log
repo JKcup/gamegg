@@ -25,3 +25,10 @@
 74	5353	8178312952976288	CMakeFiles/voxel_engine.dir/src/main.cpp.obj	81c649b3c96b05fd
 85	1989	8178313953580838	CMakeFiles/voxel_engine.dir/src/render/mesh_generator.cpp.obj	c8a7473a4a8bb8db
 1992	2655	8178313972811769	voxel_engine.exe	66c3af00a8da52
+212	4703	8178344238759037	CMakeFiles/voxel_engine.dir/src/render/chunk_mesh.cpp.obj	6d116a1fd7222a08
+227	5865	8178344238915299	CMakeFiles/voxel_engine.dir/src/render/mesh_generator.cpp.obj	c8a7473a4a8bb8db
+247	6050	8178344239071628	CMakeFiles/voxel_engine.dir/src/render/world_renderer.cpp.obj	ce8b179e251f1f1e
+190	23846	8178344238602767	CMakeFiles/voxel_engine.dir/src/world/block_registry.cpp.obj	b99cb989d3ec07f3
+282	26241	8178344239540356	CMakeFiles/voxel_engine.dir/src/render/texture.cpp.obj	8b07030c608c4e98
+24	2472	8178345875648843	CMakeFiles/voxel_engine.dir/src/main.cpp.obj	81c649b3c96b05fd
+2474	3447	8178345900258714	voxel_engine.exe	66c3af00a8da52

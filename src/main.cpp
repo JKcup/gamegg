@@ -166,10 +166,8 @@ int main() {
 
     Texture2D blockTexture;
 
-    if (!blockTexture.LoadAtlas(
-        "ui/texture/block/test_texture.jpg",
-        "ui/texture/block/stone_block.png"
-    )) {
+    if (!blockTexture.LoadAtlas(blockRegistry.GetTextureFiles()))
+    {
         std::cerr << "Failed to load block texture\n";
 
         shader.Destroy();
@@ -181,17 +179,11 @@ int main() {
         return 1;
     }
 
-    // World
-
     World world;
     world.CreateTestWorld();
 
-    // World Renderer
-
     WorldRenderer worldRenderer;
     worldRenderer.Build(world, blockRegistry);
-
-    // Camera
 
     Camera camera;
 
@@ -243,8 +235,6 @@ int main() {
 
         previousTime = currentTime;
 
-        // Events
-
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_EVENT_QUIT) {
                 running = false;
@@ -287,8 +277,6 @@ int main() {
                 );
             }
         }
-
-        // Keyboard
 
         const bool* keys = SDL_GetKeyboardState(nullptr);
 
@@ -334,8 +322,6 @@ int main() {
             camera.Move(movement * speed * deltaTime);
         }
 
-        // Window size
-
         int width = 0;
         int height = 0;
 
@@ -347,16 +333,12 @@ int main() {
 
         glViewport(0, 0, width, height);
 
-        // Clear
-
         glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
 
         glClear(
             GL_COLOR_BUFFER_BIT |
             GL_DEPTH_BUFFER_BIT
         );
-
-        // Camera matrices
 
         Mat4 view = camera.GetViewMatrix();
 

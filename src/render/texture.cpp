@@ -1,3 +1,4 @@
+
 #define STB_IMAGE_IMPLEMENTATION
 #include "vendor/stb_image.h"
 
@@ -6,6 +7,12 @@
 #include <algorithm>
 #include <iostream>
 #include <vector>
+
+namespace {
+    constexpr int SOURCE_WIDTH = 384;
+    constexpr int ATLAS_HEIGHT = 64;
+    constexpr int CHANNELS = 4;
+}
 
 Texture2D::~Texture2D() {
     Destroy();
@@ -63,113 +70,109 @@ bool Texture2D::Load(const std::string& path) {
     return true;
 }
 
-
 bool Texture2D::LoadAtlas(
-    const std::string& basePath,
-    const std::string& stonePath
+    const std::vector<std::string>& paths
 ) {
     Destroy();
 
-    constexpr int ATLAS_SOURCE_WIDTH = 384;
-    constexpr int ATLAS_HEIGHT = 64;
-    constexpr int ATLAS_WIDTH = ATLAS_SOURCE_WIDTH * 2;
+    if (paths.empty()) {
+        std::cerr << "Cannot create empty texture atlas\n";
+        return false;
+    }
+
+    const int atlasWidth =
+        SOURCE_WIDTH * static_cast<int>(paths.size());
+
+    std::vector<unsigned char*> images;
+    images.reserve(paths.size());
 
     stbi_set_flip_vertically_on_load(true);
 
-    int baseWidth = 0;
-    int baseHeight = 0;
+    // Загружаем все изображения.
+    for (const std::string& path : paths) {
+        int width = 0;
+        int height = 0;
 
-    unsigned char* basePixels = stbi_load(
-        basePath.c_str(),
-        &baseWidth,
-        &baseHeight,
-        nullptr,
-        STBI_rgb_alpha
-    );
+        unsigned char* pixels = stbi_load(
+            path.c_str(),
+            &width,
+            &height,
+            nullptr,
+            STBI_rgb_alpha
+        );
 
-    if (!basePixels) {
-        std::cerr << "Failed to load base atlas: "
-                  << basePath << '\n';
-        return false;
-    }
+        if (!pixels) {
+            std::cerr << "Failed to load atlas texture: "
+                      << path << '\n';
 
-    if (baseWidth != ATLAS_SOURCE_WIDTH ||
-        baseHeight != ATLAS_HEIGHT) {
-        std::cerr << "Invalid base atlas size. Expected 384x64, got "
-                  << baseWidth << "x" << baseHeight << '\n';
-
-        stbi_image_free(basePixels);
-        return false;
-    }
-
-    int stoneWidth = 0;
-    int stoneHeight = 0;
-
-    unsigned char* stonePixels = stbi_load(
-        stonePath.c_str(),
-        &stoneWidth,
-        &stoneHeight,
-        nullptr,
-        STBI_rgb_alpha
-    );
-
-    if (!stonePixels) {
-        std::cerr << "Failed to load stone atlas: "
-                  << stonePath << '\n';
-
-        stbi_image_free(basePixels);
-        return false;
-    }
-
-    if (stoneWidth != ATLAS_SOURCE_WIDTH ||
-        stoneHeight != ATLAS_HEIGHT) {
-        std::cerr << "Invalid stone atlas size. Expected 384x64, got "
-                  << stoneWidth << "x" << stoneHeight << '\n';
-
-        stbi_image_free(basePixels);
-        stbi_image_free(stonePixels);
-        return false;
-    }
-
-    std::vector<unsigned char> atlasPixels(
-        ATLAS_WIDTH * ATLAS_HEIGHT * 4
-    );
-
-    // Первый атлас: тайлы 0–5.
-    // Первый атлас: тайлы 0–5.
-for (int y = 0; y < ATLAS_HEIGHT; ++y) {
-    const int sourceIndex =
-        y * ATLAS_SOURCE_WIDTH * 4;
-
-    const int targetIndex =
-        y * ATLAS_WIDTH * 4;
-
-    std::copy_n(
-        basePixels + sourceIndex,
-        ATLAS_SOURCE_WIDTH * 4,
-        atlasPixels.data() + targetIndex
-    );
-}
-
-    // Второй атлас: тайлы 6–11.
-    for (int y = 0; y < ATLAS_HEIGHT; ++y) {
-        for (int x = 0; x < ATLAS_SOURCE_WIDTH; ++x) {
-            const int sourceIndex =
-                (y * ATLAS_SOURCE_WIDTH + x) * 4;
-
-            const int targetIndex =
-                (y * ATLAS_WIDTH + ATLAS_SOURCE_WIDTH + x) * 4;
-
-            for (int channel = 0; channel < 4; ++channel) {
-                atlasPixels[targetIndex + channel] =
-                    stonePixels[sourceIndex + channel];
+            for (unsigned char* image : images) {
+                stbi_image_free(image);
             }
+
+            return false;
+        }
+
+        if (width != SOURCE_WIDTH || height != ATLAS_HEIGHT) {
+            std::cerr << "Invalid texture size: "
+                      << path
+                      << ". Expected "
+                      << SOURCE_WIDTH << "x" << ATLAS_HEIGHT
+                      << ", got "
+                      << width << "x" << height << '\n';
+
+            stbi_image_free(pixels);
+
+            for (unsigned char* image : images) {
+                stbi_image_free(image);
+            }
+
+            return false;
+        }
+
+        images.push_back(pixels);
+    }
+
+    // Создаём пиксельные данные общего атласа.
+    std::vector<unsigned char> atlasPixels(
+        static_cast<size_t>(atlasWidth) *
+        ATLAS_HEIGHT *
+        CHANNELS
+    );
+
+    const int sourceRowSize = SOURCE_WIDTH * CHANNELS;
+    const int atlasRowSize = atlasWidth * CHANNELS;
+
+    // Копируем изображения по горизонтали.
+    for (size_t imageIndex = 0;
+         imageIndex < images.size();
+         ++imageIndex) {
+
+        const int offsetX =
+            static_cast<int>(imageIndex) * SOURCE_WIDTH;
+
+        for (int y = 0; y < ATLAS_HEIGHT; ++y) {
+            const unsigned char* source =
+                images[imageIndex] + y * sourceRowSize;
+
+            unsigned char* destination =
+                atlasPixels.data() +
+                y * atlasRowSize +
+                offsetX * CHANNELS;
+
+            std::copy_n(
+                source,
+                sourceRowSize,
+                destination
+            );
         }
     }
 
-    stbi_image_free(basePixels);
-    stbi_image_free(stonePixels);
+    // Исходные изображения больше не нужны.
+    for (unsigned char* image : images) {
+        stbi_image_free(image);
+    }
 
+    // Загружаем готовый атлас в GPU.
     glGenTextures(1, &ID);
     glBindTexture(GL_TEXTURE_2D, ID);
 
@@ -182,7 +185,7 @@ for (int y = 0; y < ATLAS_HEIGHT; ++y) {
         GL_TEXTURE_2D,
         0,
         GL_RGBA8,
-        ATLAS_WIDTH,
+        atlasWidth,
         ATLAS_HEIGHT,
         0,
         GL_RGBA,
@@ -193,11 +196,11 @@ for (int y = 0; y < ATLAS_HEIGHT; ++y) {
     glBindTexture(GL_TEXTURE_2D, 0);
 
     std::cout << "Texture atlas created: "
-              << ATLAS_WIDTH << "x" << ATLAS_HEIGHT << '\n';
+              << atlasWidth << "x" << ATLAS_HEIGHT
+              << " (" << paths.size() << " files)\n";
 
     return true;
 }
-
 
 void Texture2D::Bind(GLuint unit) const {
     glActiveTexture(GL_TEXTURE0 + unit);

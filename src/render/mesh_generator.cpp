@@ -2,8 +2,8 @@
 #include "render/mesh_generator.h"
 
 namespace {
-    constexpr float ATLAS_WIDTH = 768.0f;
     constexpr float TILE_SIZE = 64.0f;
+    constexpr float TILE_PIXEL_SIZE = 63.0f;
 
     struct FaceVertex {
         float x, y, z;
@@ -40,7 +40,8 @@ namespace {
     void AddFace(
         MeshData& mesh,
         const Face& face,
-        int tile,
+        int atlasTile,
+        float atlasWidth,
         float worldX,
         float worldY,
         float worldZ
@@ -50,9 +51,11 @@ namespace {
 
         for (const FaceVertex& vertex : face.vertices) {
             const float pixelX =
-                tile * TILE_SIZE + 0.5f + vertex.u * 63.0f;
+                atlasTile * TILE_SIZE +
+                0.5f +
+                vertex.u * TILE_PIXEL_SIZE;
 
-            const float atlasU = pixelX / ATLAS_WIDTH;
+            const float atlasU = pixelX / atlasWidth;
 
             mesh.vertices.push_back({
                 vertex.x + worldX,
@@ -88,6 +91,13 @@ MeshData MeshGenerator::Generate(
     const int offsetX = chunkPos.x * Chunk::SIZE;
     const int offsetY = chunkPos.y * Chunk::SIZE;
     const int offsetZ = chunkPos.z * Chunk::SIZE;
+
+    const float atlasWidth =
+        static_cast<float>(registry.GetAtlasWidth());
+
+    if (atlasWidth <= 0.0f) {
+        return mesh;
+    }
 
     const Face faces[] = {
         // -X
@@ -205,7 +215,8 @@ MeshData MeshGenerator::Generate(
                     AddFace(
                         mesh,
                         face,
-                        texture.tile,
+                        texture.atlasTile,
+                        atlasWidth,
                         static_cast<float>(worldX),
                         static_cast<float>(worldY),
                         static_cast<float>(worldZ)

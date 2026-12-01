@@ -19,6 +19,7 @@ struct BlockProperties {
 struct TextureReference {
     std::string file;
     int tile = 0;
+    int atlasTile = 0;
 };
 
 struct BlockTextures {

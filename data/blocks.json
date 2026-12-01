@@ -57,12 +57,12 @@
             },
             "renderMode": "opaque",
             "textures": {
-                "nx": { "file": "ui/texture/block/stone_block.png", "tile": 6 },
-                "px": { "file": "ui/texture/block/stone_block.png", "tile": 8 },
-                "ny": { "file": "ui/texture/block/stone_block.png", "tile": 10 },
-                "py": { "file": "ui/texture/block/stone_block.png", "tile": 11 },
-                "nz": { "file": "ui/texture/block/stone_block.png", "tile": 7 },
-                "pz": { "file": "ui/texture/block/stone_block.png", "tile": 9 }
+                "nx": { "file": "ui/texture/block/stone_block.png", "tile": 0 },
+                "px": { "file": "ui/texture/block/stone_block.png", "tile": 2 },
+                "ny": { "file": "ui/texture/block/stone_block.png", "tile": 4 },
+                "py": { "file": "ui/texture/block/stone_block.png", "tile": 5 },
+                "nz": { "file": "ui/texture/block/test_texture.png", "tile": 1 },
+                "pz": { "file": "ui/texture/block/stone_block.png", "tile": 3 }
             }
         }
     ]
