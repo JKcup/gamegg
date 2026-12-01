@@ -1,6 +1,10 @@
+
 #include "render/mesh_generator.h"
 
 namespace {
+    constexpr float ATLAS_WIDTH = 768.0f;
+    constexpr float TILE_SIZE = 64.0f;
+
     struct FaceVertex {
         float x, y, z;
         float u, v;
@@ -13,41 +17,52 @@ namespace {
 
     FaceVertex MakeVertex(
         float x, float y, float z,
-        int tile,
         float u, float v
     ) {
-        constexpr float atlasWidth = 384.0f;
-        constexpr float tileSize = 64.0f;
+        return {x, y, z, u, v};
+    }
 
-        // Центры крайних пикселей ячейки.
-        float pixelX = tile * tileSize + 0.5f + u * 63.0f;
+    const TextureReference& GetFaceTexture(
+        const BlockTextures& textures,
+        int dx,
+        int dy,
+        int dz
+    ) {
+        if (dx < 0) return textures.nx;
+        if (dx > 0) return textures.px;
+        if (dy < 0) return textures.ny;
+        if (dy > 0) return textures.py;
+        if (dz < 0) return textures.nz;
 
-        return {
-            x, y, z,
-            pixelX / atlasWidth,
-            v
-        };
+        return textures.pz;
     }
 
     void AddFace(
         MeshData& mesh,
         const Face& face,
+        int tile,
         float worldX,
         float worldY,
-        float worldZ,
-        float r,
-        float g,
-        float b
+        float worldZ
     ) {
-        uint32_t start = static_cast<uint32_t>(mesh.vertices.size());
+        const uint32_t start =
+            static_cast<uint32_t>(mesh.vertices.size());
 
         for (const FaceVertex& vertex : face.vertices) {
+            const float pixelX =
+                tile * TILE_SIZE + 0.5f + vertex.u * 63.0f;
+
+            const float atlasU = pixelX / ATLAS_WIDTH;
+
             mesh.vertices.push_back({
                 vertex.x + worldX,
                 vertex.y + worldY,
                 vertex.z + worldZ,
-                r, g, b,
-                vertex.u, vertex.v
+
+                1.0f, 1.0f, 1.0f,
+
+                atlasU,
+                vertex.v
             });
         }
 
@@ -63,7 +78,8 @@ namespace {
 
 MeshData MeshGenerator::Generate(
     const World& world,
-    const Chunk& chunk
+    const Chunk& chunk,
+    const BlockRegistry& registry
 ) {
     MeshData mesh;
 
@@ -74,69 +90,69 @@ MeshData MeshGenerator::Generate(
     const int offsetZ = chunkPos.z * Chunk::SIZE;
 
     const Face faces[] = {
-        // -X -> 0
+        // -X
         {
             -1, 0, 0,
             {
-                MakeVertex(0,0,0, 0, 0,0),
-                MakeVertex(0,0,1, 0, 1,0),
-                MakeVertex(0,1,1, 0, 1,1),
-                MakeVertex(0,1,0, 0, 0,1)
+                MakeVertex(0,0,0, 0,0),
+                MakeVertex(0,0,1, 1,0),
+                MakeVertex(0,1,1, 1,1),
+                MakeVertex(0,1,0, 0,1)
             }
         },
 
-        // +X -> 2
+        // +X
         {
             1, 0, 0,
             {
-                MakeVertex(1,0,1, 2, 0,0),
-                MakeVertex(1,0,0, 2, 1,0),
-                MakeVertex(1,1,0, 2, 1,1),
-                MakeVertex(1,1,1, 2, 0,1)
+                MakeVertex(1,0,1, 0,0),
+                MakeVertex(1,0,0, 1,0),
+                MakeVertex(1,1,0, 1,1),
+                MakeVertex(1,1,1, 0,1)
             }
         },
 
-        // -Y -> 4
+        // -Y
         {
             0, -1, 0,
             {
-                MakeVertex(0,0,1, 4, 0,0),
-                MakeVertex(0,0,0, 4, 1,0),
-                MakeVertex(1,0,0, 4, 1,1),
-                MakeVertex(1,0,1, 4, 0,1)
+                MakeVertex(0,0,1, 0,0),
+                MakeVertex(0,0,0, 1,0),
+                MakeVertex(1,0,0, 1,1),
+                MakeVertex(1,0,1, 0,1)
             }
         },
 
-        // +Y -> 5
+        // +Y
         {
             0, 1, 0,
             {
-                MakeVertex(0,1,0, 5, 0,0),
-                MakeVertex(0,1,1, 5, 1,0),
-                MakeVertex(1,1,1, 5, 1,1),
-                MakeVertex(1,1,0, 5, 0,1)
+                MakeVertex(0,1,0, 0,0),
+                MakeVertex(0,1,1, 1,0),
+                MakeVertex(1,1,1, 1,1),
+                MakeVertex(1,1,0, 0,1)
             }
         },
 
-        // -Z -> 1
+        // -Z
         {
             0, 0, -1,
             {
-                MakeVertex(1,0,0, 1, 0,0),
-                MakeVertex(0,0,0, 1, 1,0),
-                MakeVertex(0,1,0, 1, 1,1),
-                MakeVertex(1,1,0, 1, 0,1)
+                MakeVertex(1,0,0, 0,0),
+                MakeVertex(0,0,0, 1,0),
+                MakeVertex(0,1,0, 1,1),
+                MakeVertex(1,1,0, 0,1)
             }
         },
 
-        // +Z -> 3
+        // +Z
         {
             0, 0, 1,
             {
-                MakeVertex(0,0,1, 3, 0,0),
-                MakeVertex(1,0,1, 3, 1,0),
-                MakeVertex(1,1,1, 3, 1,1),
-                MakeVertex(0,1,1, 3, 0,1)
+                MakeVertex(0,0,1, 0,0),
+                MakeVertex(1,0,1, 1,0),
+                MakeVertex(1,1,1, 1,1),
+                MakeVertex(0,1,1, 0,1)
             }
         }
     };
@@ -146,26 +162,14 @@ MeshData MeshGenerator::Generate(
             for (int x = 0; x < Chunk::SIZE; ++x) {
                 const Block& block = chunk.GetBlock(x, y, z);
 
-                if (block.IsAir()) {
+                const BlockDefinition* definition =
+                    registry.Get(block.type);
+
+                if (
+                    !definition ||
+                    definition->renderMode == RenderMode::None
+                ) {
                     continue;
-                }
-
-                float r = 0.5f;
-                float g = 0.5f;
-                float b = 0.5f;
-
-                if (block.type == BlockType::Grass) {
-                    r = 0.25f;
-                    g = 0.75f;
-                    b = 0.25f;
-                } else if (block.type == BlockType::Stone) {
-                    r = 0.55f;
-                    g = 0.55f;
-                    b = 0.60f;
-                } else if (block.type == BlockType::Dirt) {
-                    r = 0.45f;
-                    g = 0.25f;
-                    b = 0.12f;
                 }
 
                 const int worldX = offsetX + x;
@@ -173,23 +177,38 @@ MeshData MeshGenerator::Generate(
                 const int worldZ = offsetZ + z;
 
                 for (const Face& face : faces) {
-                    Block neighbor = world.GetBlock(
+                    const Block neighbor = world.GetBlock(
                         worldX + face.dx,
                         worldY + face.dy,
                         worldZ + face.dz
                     );
 
-                    if (!neighbor.IsAir()) {
+                    const BlockDefinition* neighborDefinition =
+                        registry.Get(neighbor.type);
+
+                    // Непрозрачный сосед закрывает грань.
+                    if (
+                        neighborDefinition &&
+                        neighborDefinition->renderMode == RenderMode::Opaque
+                    ) {
                         continue;
                     }
+
+                    const TextureReference& texture =
+                        GetFaceTexture(
+                            definition->textures,
+                            face.dx,
+                            face.dy,
+                            face.dz
+                        );
 
                     AddFace(
                         mesh,
                         face,
+                        texture.tile,
                         static_cast<float>(worldX),
                         static_cast<float>(worldY),
-                        static_cast<float>(worldZ),
-                        r, g, b
+                        static_cast<float>(worldZ)
                     );
                 }
             }

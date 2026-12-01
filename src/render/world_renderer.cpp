@@ -1,14 +1,23 @@
 #include "render/world_renderer.h"
 #include "render/mesh_generator.h"
 
-void WorldRenderer::Build(World& world) {
+void WorldRenderer::Build(
+    World& world,
+    const BlockRegistry& blockRegistry
+) {
     Destroy();
+
+    registry = &blockRegistry;
 
     for (const auto& entry : world.GetChunks()) {
         const ChunkPosition& position = entry.first;
         const Chunk& chunk = *entry.second;
 
-        MeshData data = MeshGenerator::Generate(world, chunk);
+        MeshData data = MeshGenerator::Generate(
+            world,
+            chunk,
+            *registry
+        );
 
         auto mesh = std::make_unique<ChunkMesh>();
         mesh->Upload(data);
@@ -24,6 +33,10 @@ void WorldRenderer::Render() const {
 }
 
 void WorldRenderer::Update(World& world) {
+    if (!registry) {
+        return;
+    }
+
     for (const auto& entry : world.GetChunks()) {
         const ChunkPosition& position = entry.first;
         Chunk& chunk = *entry.second;
@@ -45,7 +58,11 @@ void WorldRenderer::Update(World& world) {
             continue;
         }
 
-        MeshData data = MeshGenerator::Generate(world, chunk);
+        MeshData data = MeshGenerator::Generate(
+            world,
+            chunk,
+            *registry
+        );
 
         meshIt->second->Upload(data);
 
@@ -55,4 +72,5 @@ void WorldRenderer::Update(World& world) {
 
 void WorldRenderer::Destroy() {
     meshes.clear();
+    registry = nullptr;
 }

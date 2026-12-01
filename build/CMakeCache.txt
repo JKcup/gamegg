@@ -257,6 +257,9 @@ OPENGL_glu_LIBRARY:STRING=glu32
 //The directory containing a CMake configuration file for SDL3.
 SDL3_DIR:PATH=C:/msys64/ucrt64/lib/cmake/SDL3
 
+//The directory containing a CMake configuration file for nlohmann_json.
+nlohmann_json_DIR:PATH=C:/msys64/ucrt64/share/cmake/nlohmann_json
+
 //Value Computed by CMake
 voxel_engine_BINARY_DIR:STATIC=C:/Users/JK/Desktop/gamegg/build
 
@@ -433,6 +436,8 @@ CMAKE_TAPI-ADVANCED:INTERNAL=1
 CMAKE_VERBOSE_MAKEFILE-ADVANCED:INTERNAL=1
 //Details about finding OpenGL
 FIND_PACKAGE_MESSAGE_DETAILS_OpenGL:INTERNAL=[opengl32][ ][v()]
+//Details about finding nlohmann_json
+FIND_PACKAGE_MESSAGE_DETAILS_nlohmann_json:INTERNAL=[C:/msys64/ucrt64/share/cmake/nlohmann_json/nlohmann_jsonConfig.cmake][v3.12.0()]
 //ADVANCED property for variable: OPENGL_gl_LIBRARY
 OPENGL_gl_LIBRARY-ADVANCED:INTERNAL=1
 //ADVANCED property for variable: OPENGL_glu_LIBRARY

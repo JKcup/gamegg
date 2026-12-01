@@ -1,3 +1,4 @@
+#include <cstdarg>
 
 #include <SDL3/SDL.h>
 #include <glad/gl.h>
@@ -9,7 +10,10 @@
 #include "render/shader.h"
 #include "render/camera.h"
 #include "render/world_renderer.h"
+
 #include "world/world.h"
+#include "world/block_registry.h"
+
 #include "math/vec3.h"
 
 const std::string vertexShader = R"(
@@ -104,8 +108,6 @@ int main() {
     glDepthFunc(GL_LESS);
     glDepthMask(GL_TRUE);
     glEnable(GL_BLEND);
-    // glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
 
     // Shader
 
@@ -121,12 +123,52 @@ int main() {
         return 1;
     }
 
+    // Block Registry
+
+    BlockRegistry blockRegistry;
+
+    std::string registryError;
+
+    if (!blockRegistry.LoadFromFile(
+        "data/blocks.json",
+        registryError
+    )) {
+        std::cerr << "Block Registry error: "
+                  << registryError << '\n';
+
+        shader.Destroy();
+
+        SDL_GL_DestroyContext(context);
+        SDL_DestroyWindow(window);
+        SDL_Quit();
+
+        return 1;
+    }
+
+    std::cout << "Registered blocks: "
+              << blockRegistry.Size() << '\n';
+
+    const BlockDefinition* stone =
+        blockRegistry.Get(BlockType::Stone);
+
+    if (stone) {
+        std::cout << "Stone ID: "
+                  << static_cast<int>(stone->id) << '\n';
+
+        std::cout << "Stone name: "
+                  << stone->name << '\n';
+
+        std::cout << "Stone texture: "
+                  << stone->textures.nx.file << '\n';
+    }
+
     // Texture
 
     Texture2D blockTexture;
 
-    if (!blockTexture.Load(
-        "ui/texture/block/test_texture.png"
+    if (!blockTexture.LoadAtlas(
+        "ui/texture/block/test_texture.jpg",
+        "ui/texture/block/stone_block.png"
     )) {
         std::cerr << "Failed to load block texture\n";
 
@@ -147,7 +189,7 @@ int main() {
     // World Renderer
 
     WorldRenderer worldRenderer;
-    worldRenderer.Build(world);
+    worldRenderer.Build(world, blockRegistry);
 
     // Camera
 

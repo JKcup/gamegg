@@ -2,6 +2,7 @@
 
 #include "render/chunk_mesh.h"
 #include "world/world.h"
+#include "world/block_registry.h"
 
 #include <memory>
 #include <unordered_map>
@@ -14,8 +15,10 @@ private:
         ChunkPositionHash
     > meshes;
 
+    const BlockRegistry* registry = nullptr;
+
 public:
-    void Build(World& world);
+    void Build(World& world, const BlockRegistry& blockRegistry);
     void Update(World& world);
 
     void Render() const;

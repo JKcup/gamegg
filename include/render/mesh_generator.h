@@ -1,6 +1,7 @@
 #pragma once
 
 #include "world/world.h"
+#include "world/block_registry.h"
 
 #include <cstdint>
 #include <vector>
@@ -18,5 +19,9 @@ struct MeshData {
 
 class MeshGenerator {
 public:
-    static MeshData Generate(const World& world, const Chunk& chunk);
+    static MeshData Generate(
+        const World& world,
+        const Chunk& chunk,
+        const BlockRegistry& registry
+    );
 };

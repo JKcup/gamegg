@@ -8,6 +8,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 find_package(SDL3 CONFIG REQUIRED)
 find_package(OpenGL REQUIRED)
+find_package(nlohmann_json CONFIG REQUIRED)
 
 add_executable(voxel_engine
     src/main.cpp
@@ -16,6 +17,7 @@ add_executable(voxel_engine
     src/world/block.cpp
     src/world/chunk.cpp
     src/world/world.cpp
+    src/world/block_registry.cpp
 
     src/render/shader.cpp
     src/render/camera.cpp
@@ -33,6 +35,7 @@ target_include_directories(voxel_engine PRIVATE include)
 target_link_libraries(voxel_engine PRIVATE
     SDL3::SDL3
     OpenGL::GL
+    nlohmann_json::nlohmann_json
 )
 
 if(MSVC)

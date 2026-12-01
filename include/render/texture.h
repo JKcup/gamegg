@@ -12,7 +12,11 @@ public:
 
     bool Load(const std::string& path);
 
-    void Bind(GLuint unit = 0) const;
+    bool LoadAtlas(
+        const std::string& basePath,
+        const std::string& stonePath
+    );
 
+    void Bind(GLuint unit = 0) const;
     void Destroy();
 };
