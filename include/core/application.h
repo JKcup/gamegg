@@ -2,6 +2,8 @@
 #pragma once
 
 #include "core/window.h"
+#include "render/block_outline_renderer.h"
+#include "physics/raycast.h"
 #include "core/timer.h"
 
 #include "input/input.h"
@@ -40,6 +42,9 @@ private:
     GLint projectionLocation = -1;
     GLint textureLocation = -1;
 
+    RaycastResult raycastResult;
+    BlockOutlineRenderer blockOutlineRenderer;
+
     bool running = false;
     bool testBlockRemoved = false;
 
@@ -50,6 +55,9 @@ private:
     float mouseSensitivity = 0.002f;
     float moveSpeed = 4.0f;
     float fastSpeed = 10.0f;
+
+
+    float raycastDistance = 6.0f;
 
     float debugUpdateTimer = 0.0f;
 
@@ -64,7 +72,10 @@ private:
     void Update();
     void UpdateCamera(float deltaTime);
     void UpdateDebugInfo(float deltaTime);
+    void UpdateRaycast();
     void Render();
+
+    void UpdateWorldInteraction();
 
 public:
     bool Initialize(int argc, char* argv[]);

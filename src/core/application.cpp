@@ -1,5 +1,6 @@
 
 #include "core/application.h"
+#include "render/render_state.h"
 
 #include "math/vec3.h"
 
@@ -8,46 +9,7 @@
 #include <iomanip>
 #include <stdexcept>
 
-namespace {
 
-const std::string vertexShader = R"(
-#version 330 core
-
-layout(location = 0) in vec3 aPos;
-layout(location = 1) in vec3 aColor;
-layout(location = 2) in vec2 aUV;
-
-out vec2 texCoord;
-
-uniform mat4 view;
-uniform mat4 projection;
-
-void main() {
-    texCoord = aUV;
-    gl_Position = projection * view * vec4(aPos, 1.0);
-}
-)";
-
-const std::string fragmentShader = R"(
-#version 330 core
-
-in vec2 texCoord;
-
-out vec4 FragColor;
-
-uniform sampler2D blockTexture;
-
-void main() {
-    vec4 color = texture(blockTexture, texCoord);
-
-    if (color.a < 0.1)
-        discard;
-
-    FragColor = color;
-}
-)";
-
-}
 
 bool Application::ParseArguments(int argc, char* argv[]) {
     maxFPS = 60;
@@ -118,6 +80,11 @@ bool Application::Initialize(int argc, char* argv[]) {
         return false;
     }
 
+    if (!blockOutlineRenderer.Initialize()) {
+        std::cerr << "Failed to initialize BlockOutlineRenderer\n";
+        return false;
+    }
+
     running = true;
 
     return true;
@@ -126,7 +93,10 @@ bool Application::Initialize(int argc, char* argv[]) {
 bool Application::InitializeResources() {
     // Shader
 
-    if (!shader.Create(vertexShader, fragmentShader)) {
+    if (!shader.CreateFromFiles(
+        "data/shaders/block.vert",
+        "data/shaders/block.frag"
+    )) {
         std::cerr << "Failed to create shader\n";
         return false;
     }
@@ -289,7 +259,8 @@ void Application::ProcessEvents() {
 }
 
 void Application::UpdateCamera(float deltaTime) {
-    const KeyboardInput& keyboard = input.GetKeyboard();
+    const KeyboardInput& keyboard = input.GetKeyboard();    
+    
 
     Vec3 forward = camera.GetForward();
 
@@ -333,6 +304,7 @@ void Application::UpdateCamera(float deltaTime) {
 
         camera.Move(movement * speed * deltaTime);
     }
+
 }
 
 void Application::UpdateDebugInfo(float deltaTime) {
@@ -365,6 +337,40 @@ void Application::UpdateDebugInfo(float deltaTime) {
                  << "Mesh build time: "
                  << stats.meshBuildTimeMs << " ms";
 
+                 std::ostringstream raycastText;
+std::ostringstream blockPositionText;
+std::ostringstream previousPositionText;
+std::ostringstream normalText;
+
+if (raycastResult.hit) {
+    raycastText << std::fixed << std::setprecision(2)
+                << "Raycast: HIT (" << raycastResult.distance << " blocks)";
+
+    blockPositionText
+        << "Block: "
+        << static_cast<int>(raycastResult.blockPosition.x) << ", "
+        << static_cast<int>(raycastResult.blockPosition.y) << ", "
+        << static_cast<int>(raycastResult.blockPosition.z);
+
+    previousPositionText
+        << "Previous: "
+        << static_cast<int>(raycastResult.previousPosition.x) << ", "
+        << static_cast<int>(raycastResult.previousPosition.y) << ", "
+        << static_cast<int>(raycastResult.previousPosition.z);
+
+    normalText
+        << "Normal: "
+        << raycastResult.normal.x << ", "
+        << raycastResult.normal.y << ", "
+        << raycastResult.normal.z;
+}
+else {
+    raycastText << "Raycast: MISS";
+    blockPositionText << "Block: none";
+    previousPositionText << "Previous: none";
+    normalText << "Normal: none";
+}
+
     infoWindow.SetLines({
         "GamEgg Debug Information",
         "------------------------",
@@ -386,6 +392,11 @@ void Application::UpdateDebugInfo(float deltaTime) {
             std::to_string(stats.totalMeshRebuilds),
         meshTimeText.str(),
         "",
+        "Raycast",
+        raycastText.str(),
+        blockPositionText.str(),
+        previousPositionText.str(),
+        normalText.str(),
         "F3 - Toggle debug window"
     });
 }
@@ -394,6 +405,10 @@ void Application::Update() {
     const float deltaTime = timer.GetDeltaTime();
 
     UpdateCamera(deltaTime);
+
+    UpdateRaycast();
+
+    UpdateWorldInteraction();
 
     worldRenderer.Update(world);
 
@@ -454,21 +469,28 @@ void Application::Render() {
 
     worldRenderer.Render();
 
+    // Render selected block outline
+
+    blockOutlineRenderer.Render(
+        shader.ID,
+        view,
+        projection,
+        raycastResult
+    );
+
     // Render UI
 
     if (infoWindow.IsVisible()) {
         glViewport(0, 0, width, height);
 
-        glDisable(GL_DEPTH_TEST);
-        glDepthMask(GL_FALSE);
-
-        glEnable(GL_BLEND);
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        RenderState::DisableDepthTest();
+        RenderState::SetDepthWrite(false);
+        RenderState::EnableBlending();
 
         infoWindow.Render(width, height);
 
-        glDepthMask(GL_TRUE);
-        glEnable(GL_DEPTH_TEST);
+        RenderState::SetDepthWrite(true);
+        RenderState::EnableDepthTest();
     }
 
     window.SwapBuffers();
@@ -508,6 +530,8 @@ void Application::Shutdown() {
         textureInitialized = false;
     }
 
+    blockOutlineRenderer.Destroy();
+
     if (shaderInitialized) {
         shader.Destroy();
         shaderInitialized = false;
@@ -515,5 +539,61 @@ void Application::Shutdown() {
 
     if (window.IsInitialized()) {
         window.Shutdown();
+    }
+}
+
+void Application::UpdateRaycast() {
+    const Ray ray(
+        camera.GetPosition(),
+        camera.GetForward()
+    );
+
+    raycastResult = Raycast::Cast(
+        world,
+        ray,
+        raycastDistance
+    );
+}
+
+void Application::UpdateWorldInteraction() {
+    const MouseInput& mouse = input.GetMouse();
+
+    // Удаление блока
+    if (mouse.WasButtonPressed(SDL_BUTTON_LEFT)) {
+        if (raycastResult.hit) {
+            const Vec3& position = raycastResult.blockPosition;
+
+            world.SetBlock(
+                static_cast<int>(position.x),
+                static_cast<int>(position.y),
+                static_cast<int>(position.z),
+                BlockType::Air
+            );
+        }
+    }
+
+    // Установка блока
+    if (mouse.WasButtonPressed(SDL_BUTTON_RIGHT)) {
+        if (!raycastResult.hit) {
+            return;
+        }
+
+        const Vec3& previous = raycastResult.previousPosition;
+        const Vec3& target = raycastResult.blockPosition;
+
+        if (
+            previous.x == target.x &&
+            previous.y == target.y &&
+            previous.z == target.z
+        ) {
+            return;
+        }
+
+        world.SetBlock(
+            static_cast<int>(previous.x),
+            static_cast<int>(previous.y),
+            static_cast<int>(previous.z),
+            BlockType::Stone
+        );
     }
 }

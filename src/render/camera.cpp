@@ -72,3 +72,7 @@ void Camera::Rotate(float pitch, float yaw) {
     if (rotation.x < -limit)
         rotation.x = -limit;
 }
+
+const Vec3& Camera::GetPosition() const {
+    return position;
+}

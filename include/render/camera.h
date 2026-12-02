@@ -20,4 +20,5 @@ public:
     void SetPosition(const Vec3& pos);
     void Move(const Vec3& offset);
     void Rotate(float pitch, float yaw);
+    const Vec3& GetPosition() const;
 };

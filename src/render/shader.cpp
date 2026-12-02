@@ -1,8 +1,34 @@
+
 #include "render/shader.h"
 
 #include <iostream>
+#include <fstream>
+#include <sstream>
 
-GLuint Shader::Compile(GLenum type, const std::string& source) {
+bool Shader::LoadSource(
+    const std::string& path,
+    std::string& source
+) {
+    std::ifstream file(path);
+
+    if (!file.is_open()) {
+        std::cerr << "Failed to open shader file: "
+                  << path << '\n';
+        return false;
+    }
+
+    std::stringstream buffer;
+    buffer << file.rdbuf();
+
+    source = buffer.str();
+
+    return true;
+}
+
+GLuint Shader::Compile(
+    GLenum type,
+    const std::string& source
+) {
     GLuint shader = glCreateShader(type);
 
     const char* code = source.c_str();
@@ -11,6 +37,7 @@ GLuint Shader::Compile(GLenum type, const std::string& source) {
     glCompileShader(shader);
 
     GLint success = GL_FALSE;
+
     glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
 
     if (!success) {
@@ -37,12 +64,18 @@ bool Shader::Create(
     const std::string& vertexSource,
     const std::string& fragmentSource
 ) {
-    GLuint vertex = Compile(GL_VERTEX_SHADER, vertexSource);
+    GLuint vertex = Compile(
+        GL_VERTEX_SHADER,
+        vertexSource
+    );
 
     if (!vertex)
         return false;
 
-    GLuint fragment = Compile(GL_FRAGMENT_SHADER, fragmentSource);
+    GLuint fragment = Compile(
+        GL_FRAGMENT_SHADER,
+        fragmentSource
+    );
 
     if (!fragment) {
         glDeleteShader(vertex);
@@ -81,6 +114,22 @@ bool Shader::Create(
     glDeleteShader(fragment);
 
     return ID != 0;
+}
+
+bool Shader::CreateFromFiles(
+    const std::string& vertexPath,
+    const std::string& fragmentPath
+) {
+    std::string vertexSource;
+    std::string fragmentSource;
+
+    if (!LoadSource(vertexPath, vertexSource))
+        return false;
+
+    if (!LoadSource(fragmentPath, fragmentSource))
+        return false;
+
+    return Create(vertexSource, fragmentSource);
 }
 
 void Shader::Use() const {
