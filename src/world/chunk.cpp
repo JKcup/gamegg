@@ -1,3 +1,4 @@
+
 #include "world/chunk.h"
 
 #include <cassert>
@@ -10,7 +11,7 @@ const ChunkPosition& Chunk::GetPosition() const {
     return position;
 }
 
-Block& Chunk::GetBlock(int x, int y, int z) {
+Block& Chunk::GetBlockMutable(int x, int y, int z) {
     assert(x >= 0 && x < SIZE);
     assert(y >= 0 && y < SIZE);
     assert(z >= 0 && z < SIZE);

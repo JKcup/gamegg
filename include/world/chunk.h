@@ -1,3 +1,4 @@
+
 #pragma once
 
 #include "world/block.h"
@@ -13,21 +14,24 @@ public:
     static constexpr int BLOCK_COUNT = SIZE * SIZE * SIZE;
 
 private:
+    friend class World;
+
     ChunkPosition position;
 
     std::array<Block, BLOCK_COUNT> blocks{};
 
     bool meshDirty = true;
 
+    Block& GetBlockMutable(int x, int y, int z);
+
+    void Fill(BlockType type);
+
 public:
     explicit Chunk(const ChunkPosition& position);
 
     const ChunkPosition& GetPosition() const;
 
-    Block& GetBlock(int x, int y, int z);
     const Block& GetBlock(int x, int y, int z) const;
-
-    void Fill(BlockType type);
 
     bool IsMeshDirty() const;
     void MarkMeshDirty();

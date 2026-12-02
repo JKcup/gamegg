@@ -1,3 +1,4 @@
+
 #include "world/world.h"
 
 int World::FloorDiv(int value, int divisor) {
@@ -52,6 +53,39 @@ Chunk& World::CreateChunk(const ChunkPosition& position) {
     }
 
     return result;
+}
+
+bool World::RemoveChunk(const ChunkPosition& position) {
+    auto it = chunks.find(position);
+
+    if (it == chunks.end()) {
+        return false;
+    }
+
+    // Соседние чанки должны открыть грани,
+    // которые раньше закрывал удаляемый чанк.
+    const ChunkPosition neighbors[] = {
+        {position.x - 1, position.y, position.z},
+        {position.x + 1, position.y, position.z},
+        {position.x, position.y - 1, position.z},
+        {position.x, position.y + 1, position.z},
+        {position.x, position.y, position.z - 1},
+        {position.x, position.y, position.z + 1}
+    };
+
+    // Сначала помечаем соседей.
+    for (const ChunkPosition& neighborPosition : neighbors) {
+        Chunk* neighbor = GetChunk(neighborPosition);
+
+        if (neighbor) {
+            neighbor->MarkMeshDirty();
+        }
+    }
+
+    // Затем удаляем сам чанк.
+    chunks.erase(it);
+
+    return true;
 }
 
 Chunk* World::GetChunk(const ChunkPosition& position) {
@@ -116,7 +150,7 @@ bool World::SetBlock(
     const int localY = FloorMod(worldY, Chunk::SIZE);
     const int localZ = FloorMod(worldZ, Chunk::SIZE);
 
-    Block& block = chunk->GetBlock(localX, localY, localZ);
+    Block& block = chunk->GetBlockMutable(localX, localY, localZ);
 
     if (block.type == type) {
         return false;

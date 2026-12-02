@@ -1,3 +1,4 @@
+
 #pragma once
 
 #include "world/chunk.h"
@@ -18,6 +19,8 @@ private:
 
 public:
     Chunk& CreateChunk(const ChunkPosition& position);
+
+    bool RemoveChunk(const ChunkPosition& position);
 
     Chunk* GetChunk(const ChunkPosition& position);
     const Chunk* GetChunk(const ChunkPosition& position) const;

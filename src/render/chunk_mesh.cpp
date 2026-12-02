@@ -1,3 +1,4 @@
+
 #include "render/chunk_mesh.h"
 
 #include <cstddef>
@@ -40,37 +41,28 @@ void ChunkMesh::Upload(const MeshData& data) {
     );
 
     glVertexAttribPointer(
-        0,
-        3,
-        GL_FLOAT,
-        GL_FALSE,
+        0, 3, GL_FLOAT, GL_FALSE,
         sizeof(ChunkVertex),
         reinterpret_cast<void*>(offsetof(ChunkVertex, x))
     );
     glEnableVertexAttribArray(0);
 
     glVertexAttribPointer(
-        1,
-        3,
-        GL_FLOAT,
-        GL_FALSE,
+        1, 3, GL_FLOAT, GL_FALSE,
         sizeof(ChunkVertex),
         reinterpret_cast<void*>(offsetof(ChunkVertex, r))
     );
     glEnableVertexAttribArray(1);
 
     glVertexAttribPointer(
-        2,
-        2,
-        GL_FLOAT,
-        GL_FALSE,
+        2, 2, GL_FLOAT, GL_FALSE,
         sizeof(ChunkVertex),
         reinterpret_cast<void*>(offsetof(ChunkVertex, u))
     );
-
     glEnableVertexAttribArray(2);
 
     indexCount = static_cast<GLsizei>(data.indices.size());
+    vertexCount = data.vertices.size();
 
     glBindVertexArray(0);
 }
@@ -81,6 +73,7 @@ void ChunkMesh::Render() const {
     }
 
     glBindVertexArray(VAO);
+
     glDrawElements(
         GL_TRIANGLES,
         indexCount,
@@ -106,4 +99,5 @@ void ChunkMesh::Destroy() {
     }
 
     indexCount = 0;
+    vertexCount = 0;
 }
