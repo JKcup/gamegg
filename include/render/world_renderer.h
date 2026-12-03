@@ -4,6 +4,7 @@
 #include "render/chunk_mesh.h"
 #include "world/world.h"
 #include "world/block_registry.h"
+#include "math/DVec3.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -43,7 +44,11 @@ public:
     void Build(World& world, const BlockRegistry& blockRegistry);
     void Update(World& world);
 
-    void Render() const;
+    void Render(
+        const DVec3& cameraPosition,
+        GLint chunkOffsetLocation
+    ) const;
+
     void Destroy();
 
     const WorldRendererStats& GetStats() const {

@@ -3,6 +3,7 @@
 
 #include "world/chunk.h"
 
+#include <cstdint>
 #include <memory>
 #include <unordered_map>
 
@@ -14,8 +15,15 @@ private:
         ChunkPositionHash
     > chunks;
 
-    static int FloorDiv(int value, int divisor);
-    static int FloorMod(int value, int divisor);
+    static std::int64_t FloorDiv(
+        std::int64_t value,
+        std::int64_t divisor
+    );
+
+    static std::int64_t FloorMod(
+        std::int64_t value,
+        std::int64_t divisor
+    );
 
 public:
     Chunk& CreateChunk(const ChunkPosition& position);
@@ -25,12 +33,16 @@ public:
     Chunk* GetChunk(const ChunkPosition& position);
     const Chunk* GetChunk(const ChunkPosition& position) const;
 
-    Block GetBlock(int worldX, int worldY, int worldZ) const;
+    Block GetBlock(
+        std::int64_t worldX,
+        std::int64_t worldY,
+        std::int64_t worldZ
+    ) const;
 
     bool SetBlock(
-        int worldX,
-        int worldY,
-        int worldZ,
+        std::int64_t worldX,
+        std::int64_t worldY,
+        std::int64_t worldZ,
         BlockType type
     );
 
@@ -38,5 +50,5 @@ public:
         return chunks;
     }
 
-    void CreateTestWorld();
+    void CreateTestWorld(const ChunkPosition& center = {});
 };

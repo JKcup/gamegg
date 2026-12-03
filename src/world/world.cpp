@@ -1,9 +1,12 @@
 
 #include "world/world.h"
 
-int World::FloorDiv(int value, int divisor) {
-    int result = value / divisor;
-    int remainder = value % divisor;
+std::int64_t World::FloorDiv(
+    std::int64_t value,
+    std::int64_t divisor
+) {
+    std::int64_t result = value / divisor;
+    std::int64_t remainder = value % divisor;
 
     if (remainder < 0) {
         --result;
@@ -12,8 +15,11 @@ int World::FloorDiv(int value, int divisor) {
     return result;
 }
 
-int World::FloorMod(int value, int divisor) {
-    int result = value % divisor;
+std::int64_t World::FloorMod(
+    std::int64_t value,
+    std::int64_t divisor
+) {
+    std::int64_t result = value % divisor;
 
     if (result < 0) {
         result += divisor;
@@ -108,7 +114,8 @@ const Chunk* World::GetChunk(const ChunkPosition& position) const {
     return it->second.get();
 }
 
-Block World::GetBlock(int worldX, int worldY, int worldZ) const {
+Block World::GetBlock(std::int64_t worldX, std::int64_t worldY, std::int64_t worldZ) const {
+
     ChunkPosition chunkPos{
         FloorDiv(worldX, Chunk::SIZE),
         FloorDiv(worldY, Chunk::SIZE),
@@ -121,17 +128,25 @@ Block World::GetBlock(int worldX, int worldY, int worldZ) const {
         return Block{};
     }
 
-    int localX = FloorMod(worldX, Chunk::SIZE);
-    int localY = FloorMod(worldY, Chunk::SIZE);
-    int localZ = FloorMod(worldZ, Chunk::SIZE);
+    const int localX = static_cast<int>(
+        FloorMod(worldX, Chunk::SIZE)
+    );
+
+    const int localY = static_cast<int>(
+        FloorMod(worldY, Chunk::SIZE)
+    );
+
+    const int localZ = static_cast<int>(
+        FloorMod(worldZ, Chunk::SIZE)
+    );
 
     return chunk->GetBlock(localX, localY, localZ);
 }
 
 bool World::SetBlock(
-    int worldX,
-    int worldY,
-    int worldZ,
+    std::int64_t worldX,
+    std::int64_t worldY,
+    std::int64_t worldZ,
     BlockType type
 ) {
     ChunkPosition chunkPos{
@@ -146,22 +161,28 @@ bool World::SetBlock(
         return false;
     }
 
-    const int localX = FloorMod(worldX, Chunk::SIZE);
-    const int localY = FloorMod(worldY, Chunk::SIZE);
-    const int localZ = FloorMod(worldZ, Chunk::SIZE);
+    const int localX = static_cast<int>(
+        FloorMod(worldX, Chunk::SIZE)
+    );
 
-    Block& block = chunk->GetBlockMutable(localX, localY, localZ);
+    const int localY = static_cast<int>(
+        FloorMod(worldY, Chunk::SIZE)
+    );
+
+    const int localZ = static_cast<int>(
+        FloorMod(worldZ, Chunk::SIZE)
+    );
+
+    Block& block = chunk->GetBlockMutable(
+        localX, localY, localZ
+    );
 
     if (block.type == type) {
         return false;
     }
 
     block.type = type;
-
     chunk->MarkMeshDirty();
-
-    // Если блок находится на границе чанка,
-    // соседний чанк тоже должен обновить меш.
 
     if (localX == 0) {
         if (Chunk* neighbor = GetChunk({
@@ -214,10 +235,14 @@ bool World::SetBlock(
     return true;
 }
 
-void World::CreateTestWorld() {
+void World::CreateTestWorld(const ChunkPosition& center) {
     for (int z = -1; z <= 1; ++z) {
         for (int x = -1; x <= 1; ++x) {
-            ChunkPosition position{x, 0, z};
+            ChunkPosition position{
+                center.x + x,
+                center.y,
+                center.z + z
+            };
 
             Chunk& chunk = CreateChunk(position);
 

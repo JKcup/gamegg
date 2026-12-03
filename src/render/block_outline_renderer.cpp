@@ -1,3 +1,4 @@
+
 #include "render/block_outline_renderer.h"
 #include "render/render_state.h"
 
@@ -9,7 +10,6 @@ bool BlockOutlineRenderer::Initialize() {
         return false;
     }
 
-    // Резервируем место для 24 вершин по 3 координаты.
     buffer.UploadVertices(
         nullptr,
         sizeof(float) * 72,
@@ -32,7 +32,8 @@ void BlockOutlineRenderer::Render(
     GLuint shaderProgram,
     const Mat4& view,
     const Mat4& projection,
-    const RaycastResult& result
+    const RaycastResult& result,
+    const DVec3& cameraPosition
 ) {
     if (!result.hit || !buffer.IsCreated()) {
         return;
@@ -40,9 +41,11 @@ void BlockOutlineRenderer::Render(
 
     constexpr float offset = 0.002f;
 
-    const float x = result.blockPosition.x - offset;
-    const float y = result.blockPosition.y - offset;
-    const float z = result.blockPosition.z - offset;
+    const float x = static_cast<float>(result.blockPosition.x - cameraPosition.x) - offset;
+
+    const float y = static_cast<float>(result.blockPosition.y - cameraPosition.y) - offset;
+
+    const float z = static_cast<float>(result.blockPosition.z - cameraPosition.z) - offset;
 
     const float x1 = x + 1.0f + offset * 2.0f;
     const float y1 = y + 1.0f + offset * 2.0f;
@@ -76,6 +79,9 @@ void BlockOutlineRenderer::Render(
     const GLint projectionLocation =
         glGetUniformLocation(shaderProgram, "projection");
 
+    const GLint chunkOffsetLocation =
+        glGetUniformLocation(shaderProgram, "chunkOffset");
+
     const GLint useOverrideColorLocation =
         glGetUniformLocation(shaderProgram, "useOverrideColor");
 
@@ -96,7 +102,14 @@ void BlockOutlineRenderer::Render(
         projection.data.data()
     );
 
+    // Контур уже находится в координатах относительно камеры.
+    glUniform3f(
+        chunkOffsetLocation,
+        0.0f, 0.0f, 0.0f
+    );
+
     glUniform1i(useOverrideColorLocation, GL_TRUE);
+
     glUniform4f(
         overrideColorLocation,
         1.0f, 0.0f, 0.0f, 1.0f

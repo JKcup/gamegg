@@ -1,6 +1,8 @@
 
 #include "render/mesh_generator.h"
 
+#include <cstdint>
+
 namespace {
     constexpr float TILE_SIZE = 64.0f;
     constexpr float TILE_PIXEL_SIZE = 63.0f;
@@ -42,9 +44,9 @@ namespace {
         const Face& face,
         int atlasTile,
         float atlasWidth,
-        float worldX,
-        float worldY,
-        float worldZ
+        float blockX,
+        float blockY,
+        float blockZ
     ) {
         const uint32_t start =
             static_cast<uint32_t>(mesh.vertices.size());
@@ -58,9 +60,9 @@ namespace {
             const float atlasU = pixelX / atlasWidth;
 
             mesh.vertices.push_back({
-                vertex.x + worldX,
-                vertex.y + worldY,
-                vertex.z + worldZ,
+                blockX + vertex.x,
+                blockY + vertex.y,
+                blockZ + vertex.z,
 
                 1.0f, 1.0f, 1.0f,
 
@@ -88,9 +90,14 @@ MeshData MeshGenerator::Generate(
 
     const ChunkPosition& chunkPos = chunk.GetPosition();
 
-    const int offsetX = chunkPos.x * Chunk::SIZE;
-    const int offsetY = chunkPos.y * Chunk::SIZE;
-    const int offsetZ = chunkPos.z * Chunk::SIZE;
+    const std::int64_t offsetX =
+        chunkPos.x * static_cast<std::int64_t>(Chunk::SIZE);
+
+    const std::int64_t offsetY =
+        chunkPos.y * static_cast<std::int64_t>(Chunk::SIZE);
+
+    const std::int64_t offsetZ =
+        chunkPos.z * static_cast<std::int64_t>(Chunk::SIZE);
 
     const float atlasWidth =
         static_cast<float>(registry.GetAtlasWidth());
@@ -182,9 +189,10 @@ MeshData MeshGenerator::Generate(
                     continue;
                 }
 
-                const int worldX = offsetX + x;
-                const int worldY = offsetY + y;
-                const int worldZ = offsetZ + z;
+                // Мировые координаты нужны только для поиска соседей.
+                const std::int64_t worldX = offsetX + x;
+                const std::int64_t worldY = offsetY + y;
+                const std::int64_t worldZ = offsetZ + z;
 
                 for (const Face& face : faces) {
                     const Block neighbor = world.GetBlock(
@@ -196,7 +204,6 @@ MeshData MeshGenerator::Generate(
                     const BlockDefinition* neighborDefinition =
                         registry.Get(neighbor.type);
 
-                    // Непрозрачный сосед закрывает грань.
                     if (
                         neighborDefinition &&
                         neighborDefinition->renderMode == RenderMode::Opaque
@@ -212,14 +219,15 @@ MeshData MeshGenerator::Generate(
                             face.dz
                         );
 
+                    // Вершины теперь находятся в локальных координатах чанка.
                     AddFace(
                         mesh,
                         face,
                         texture.atlasTile,
                         atlasWidth,
-                        static_cast<float>(worldX),
-                        static_cast<float>(worldY),
-                        static_cast<float>(worldZ)
+                        static_cast<float>(x),
+                        static_cast<float>(y),
+                        static_cast<float>(z)
                     );
                 }
             }

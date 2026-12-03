@@ -5,23 +5,20 @@
 #include "render/block_outline_renderer.h"
 #include "physics/raycast.h"
 #include "core/timer.h"
-
 #include "input/input.h"
-
 #include "render/shader.h"
-#include "render/texture.h"
 #include "render/camera.h"
 #include "render/world_renderer.h"
-
 #include "world/world.h"
 #include "world/block_registry.h"
-
 #include "ui/info_window.h"
+#include "resource/resource_manager.h"
+#include "resource/texture_resource.h"
 
 #include <SDL3/SDL.h>
 #include <glad/gl.h>
-
 #include <string>
+
 
 class Application {
 private:
@@ -30,7 +27,7 @@ private:
     Input input;
 
     Shader shader;
-    Texture2D blockTexture;
+    ResourceHandle<TextureResource> blockTexture;
 
     Camera camera;
     World world;
@@ -64,6 +61,9 @@ private:
     int maxFPS = 60;
 
 private:
+
+    ResourceManager resourceManager;
+
     bool ParseArguments(int argc, char* argv[]);
 
     bool InitializeResources();

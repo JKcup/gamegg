@@ -1,6 +1,7 @@
 
 #include "render/world_renderer.h"
 #include "render/mesh_generator.h"
+#include <glad/gl.h>
 
 #include <chrono>
 
@@ -59,11 +60,51 @@ void WorldRenderer::Build(
     RefreshCounts(world);
 }
 
-void WorldRenderer::Render() const {
+
+void WorldRenderer::Render(
+    const DVec3& cameraPosition,
+    GLint chunkOffsetLocation
+) const {
     for (const auto& entry : meshes) {
+        const ChunkPosition& position = entry.first;
+
+        // Абсолютная позиция начала чанка.
+        // Умножение выполняется в double, а не в int64.
+        const double chunkX =
+            static_cast<double>(position.x) * Chunk::SIZE;
+
+        const double chunkY =
+            static_cast<double>(position.y) * Chunk::SIZE;
+
+        const double chunkZ =
+            static_cast<double>(position.z) * Chunk::SIZE;
+
+        // Вычисляем смещение относительно камеры.
+        // До этого момента сохраняем точность double.
+        const float offsetX = static_cast<float>(
+            chunkX - cameraPosition.x
+        );
+
+        const float offsetY = static_cast<float>(
+            chunkY - cameraPosition.y
+        );
+
+        const float offsetZ = static_cast<float>(
+            chunkZ - cameraPosition.z
+        );
+
+        // Передаём смещение текущего чанка в шейдер.
+        glUniform3f(
+            chunkOffsetLocation,
+            offsetX,
+            offsetY,
+            offsetZ
+        );
+
         entry.second->Render();
     }
 }
+
 
 void WorldRenderer::Update(World& world) {
     stats.rebuiltMeshesThisFrame = 0;

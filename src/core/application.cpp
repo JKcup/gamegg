@@ -1,9 +1,12 @@
 
 #include "core/application.h"
 #include "render/render_state.h"
-
+#include "resource/texture_resource_loader.h"
 #include "math/vec3.h"
 
+
+#include <memory>
+#include <cstdint>
 #include <iostream>
 #include <sstream>
 #include <iomanip>
@@ -91,6 +94,13 @@ bool Application::Initialize(int argc, char* argv[]) {
 }
 
 bool Application::InitializeResources() {
+    auto textureLoader =
+        std::make_shared<TextureResourceLoader>();
+
+    resourceManager.RegisterLoader<TextureResource>(
+        textureLoader
+    );
+
     // Shader
 
     if (!shader.CreateFromFiles(
@@ -135,16 +145,31 @@ bool Application::InitializeResources() {
 
     // Texture
 
-    if (!blockTexture.LoadAtlas(blockRegistry.GetTextureFiles())) {
-        std::cerr << "Failed to load block texture\n";
+    blockTexture = resourceManager.LoadWith<TextureResource>
+    (   "blocks",[&]() 
+        {
+            return textureLoader->LoadAtlas(
+                "blocks",
+                blockRegistry.GetTextureFiles()
+            );
+        }
+    );
+
+    if (!blockTexture) {
+        std::cerr << "Failed to load block texture resource\n";
         return false;
     }
 
-    textureInitialized = true;
-
     // World
 
-    world.CreateTestWorld();
+    constexpr std::int64_t TEST_CHUNK_X = -62500001;
+    constexpr std::int64_t TEST_CHUNK_Z = -62500004;
+
+    world.CreateTestWorld({
+        TEST_CHUNK_X,
+        0,
+        TEST_CHUNK_Z
+    });
 
     // World Renderer
 
@@ -170,7 +195,7 @@ bool Application::InitializeResources() {
 
     // Camera
 
-    camera.SetPosition({24.0f, 20.0f, 70.0f});
+    camera.SetPosition({-1000000024.0 ,20.0 ,-1000000070.0});
     camera.Rotate(-0.25f, 0.0f);
 
     SDL_SetWindowRelativeMouseMode(
@@ -348,15 +373,15 @@ if (raycastResult.hit) {
 
     blockPositionText
         << "Block: "
-        << static_cast<int>(raycastResult.blockPosition.x) << ", "
-        << static_cast<int>(raycastResult.blockPosition.y) << ", "
-        << static_cast<int>(raycastResult.blockPosition.z);
+        << static_cast<std::int64_t>(raycastResult.blockPosition.x) << ", "
+        << static_cast<std::int64_t>(raycastResult.blockPosition.y) << ", "
+        << static_cast<std::int64_t>(raycastResult.blockPosition.z);
 
     previousPositionText
         << "Previous: "
-        << static_cast<int>(raycastResult.previousPosition.x) << ", "
-        << static_cast<int>(raycastResult.previousPosition.y) << ", "
-        << static_cast<int>(raycastResult.previousPosition.z);
+        << static_cast<std::int64_t>(raycastResult.previousPosition.x) << ", "
+        << static_cast<std::int64_t>(raycastResult.previousPosition.y) << ", "
+        << static_cast<std::int64_t>(raycastResult.previousPosition.z);
 
     normalText
         << "Normal: "
@@ -436,7 +461,7 @@ void Application::Render() {
 
     // Camera matrices
 
-    const Mat4 view = camera.GetViewMatrix();
+    const Mat4 view = camera.GetRotationMatrix();
 
     const float aspectRatio =
         static_cast<float>(width) /
@@ -448,6 +473,8 @@ void Application::Render() {
     // GPU uniforms
 
     shader.Use();
+
+    const GLint chunkOffsetLocation = glGetUniformLocation(shader.ID, "chunkOffset");
 
     glUniformMatrix4fv(
         viewLocation,
@@ -465,9 +492,12 @@ void Application::Render() {
 
     // Render world
 
-    blockTexture.Bind(0);
+    blockTexture->GetTexture().Bind(0);
 
-    worldRenderer.Render();
+    worldRenderer.Render(
+        camera.GetPosition(),
+        chunkOffsetLocation
+    );
 
     // Render selected block outline
 
@@ -475,7 +505,8 @@ void Application::Render() {
         shader.ID,
         view,
         projection,
-        raycastResult
+        raycastResult,
+        camera.GetPosition()
     );
 
     // Render UI
@@ -518,17 +549,8 @@ void Application::Shutdown() {
 
     // GPU-ресурсы уничтожаем до OpenGL-контекста.
 
-    worldRenderer.Destroy();
-
-    if (infoWindowInitialized) {
-        infoWindow.Destroy();
-        infoWindowInitialized = false;
-    }
-
-    if (textureInitialized) {
-        blockTexture.Destroy();
-        textureInitialized = false;
-    }
+    resourceManager.Clear();
+    blockTexture.Reset();
 
     blockOutlineRenderer.Destroy();
 
@@ -555,18 +577,19 @@ void Application::UpdateRaycast() {
     );
 }
 
+
 void Application::UpdateWorldInteraction() {
     const MouseInput& mouse = input.GetMouse();
 
     // Удаление блока
     if (mouse.WasButtonPressed(SDL_BUTTON_LEFT)) {
         if (raycastResult.hit) {
-            const Vec3& position = raycastResult.blockPosition;
+            const DVec3& position = raycastResult.blockPosition;
 
             world.SetBlock(
-                static_cast<int>(position.x),
-                static_cast<int>(position.y),
-                static_cast<int>(position.z),
+                static_cast<std::int64_t>(position.x),
+                static_cast<std::int64_t>(position.y),
+                static_cast<std::int64_t>(position.z),
                 BlockType::Air
             );
         }
@@ -578,8 +601,8 @@ void Application::UpdateWorldInteraction() {
             return;
         }
 
-        const Vec3& previous = raycastResult.previousPosition;
-        const Vec3& target = raycastResult.blockPosition;
+        const DVec3& previous = raycastResult.previousPosition;
+        const DVec3& target = raycastResult.blockPosition;
 
         if (
             previous.x == target.x &&
@@ -590,9 +613,9 @@ void Application::UpdateWorldInteraction() {
         }
 
         world.SetBlock(
-            static_cast<int>(previous.x),
-            static_cast<int>(previous.y),
-            static_cast<int>(previous.z),
+            static_cast<std::int64_t>(previous.x),
+            static_cast<std::int64_t>(previous.y),
+            static_cast<std::int64_t>(previous.z),
             BlockType::Stone
         );
     }

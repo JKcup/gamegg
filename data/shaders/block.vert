@@ -1,4 +1,3 @@
-
 #version 330 core
 
 layout(location = 0) in vec3 aPos;
@@ -9,8 +8,12 @@ out vec2 texCoord;
 
 uniform mat4 view;
 uniform mat4 projection;
+uniform vec3 chunkOffset;
 
 void main() {
     texCoord = aUV;
-    gl_Position = projection * view * vec4(aPos, 1.0);
+
+    vec3 position = aPos + chunkOffset;
+
+    gl_Position = projection * view * vec4(position, 1.0);
 }
