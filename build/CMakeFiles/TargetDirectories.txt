@@ -1,0 +1,6 @@
+C:/Users/JK/Desktop/DomCore-0.1.0/gamegg-subcores/gamegg/build/CMakeFiles/voxel_engine.dir
+C:/Users/JK/Desktop/DomCore-0.1.0/gamegg-subcores/gamegg/build/CMakeFiles/edit_cache.dir
+C:/Users/JK/Desktop/DomCore-0.1.0/gamegg-subcores/gamegg/build/CMakeFiles/rebuild_cache.dir
+C:/Users/JK/Desktop/DomCore-0.1.0/gamegg-subcores/gamegg/build/DomCore/CMakeFiles/domcore.dir
+C:/Users/JK/Desktop/DomCore-0.1.0/gamegg-subcores/gamegg/build/DomCore/CMakeFiles/edit_cache.dir
+C:/Users/JK/Desktop/DomCore-0.1.0/gamegg-subcores/gamegg/build/DomCore/CMakeFiles/rebuild_cache.dir

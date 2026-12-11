@@ -1,0 +1,8 @@
+{
+	"InstallScripts" : 
+	[
+		"C:/Users/JK/Desktop/DomCore-0.1.0/gamegg-subcores/gamegg/build/cmake_install.cmake",
+		"C:/Users/JK/Desktop/DomCore-0.1.0/gamegg-subcores/gamegg/build/DomCore/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

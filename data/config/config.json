@@ -1,0 +1,25 @@
+{
+    "app_status": "release",
+
+    "window": {
+        "title": "GamEgg",
+        "width": 1280,
+        "height": 720,
+        "max_fps": 30
+    },
+
+    "graphics": {
+        "vsync": true
+    },
+
+    "resources": {
+        "block_registry": "data/blocks.json",
+        "block_shader_vertex": "data/shaders/block.vert",
+        "block_shader_fragment": "data/shaders/block.frag",
+        "font": "data/fonts/DejaVuSans.ttf"
+    },
+
+    "debug": {
+        "show_info_window": true
+    }
+}
